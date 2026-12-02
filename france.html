@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carte de France muette en jeu : fleuves, montagnes, départements</title>
+<meta name="description" content="La carte muette de France en jeu pour le CE2, le CM1 et le CM2 : grands fleuves, montagnes, 18 régions et capitales, départements, numéros et préfectures. Quiz, contrôle noté sur 20 et révision des erreurs.">
+<link rel="canonical" href="https://geographie.wagramconseil.fr/france.html">
+<meta property="og:title" content="La carte de France muette, en jeu">
+<meta property="og:description" content="Fleuves, montagnes, régions, départements et préfectures : l'enfant touche la carte, le jeu corrige.">
+<meta property="og:url" content="https://geographie.wagramconseil.fr/france.html">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#bfe3f7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"La carte de France muette en jeu","url":"https://geographie.wagramconseil.fr/france.html","applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","inLanguage":"fr","offers":[{"@type":"Offer","name":"Découverte, fleuves et montagnes","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Version complète, code à vie","price":"4.99","priceCurrency":"EUR"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Quels fleuves de France apprendre au CM1 et au CM2 ?","acceptedAnswer":{"@type":"Answer","text":"Les cinq grands fleuves : la Seine, la Loire, la Garonne, le Rhône et le Rhin. La Loire est le plus long fleuve de France."}},
+{"@type":"Question","name":"Quelles sont les principales montagnes de France ?","acceptedAnswer":{"@type":"Answer","text":"Les Alpes, les Pyrénées, le Massif central, le Jura, les Vosges et les montagnes de Corse."}},
+{"@type":"Question","name":"Combien y a-t-il de régions en France ?","acceptedAnswer":{"@type":"Answer","text":"18 régions : 13 en métropole et 5 en outre-mer (Guadeloupe, Martinique, Guyane, La Réunion et Mayotte)."}}
+]}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<main class="game">
+<header>
+  <h1>La carte de France</h1>
+  <div class="top">
+    <span class="pill" aria-live="polite"><b>★</b> <span id="etoiles">0</span></span>
+    <button class="pill" type="button" id="profil">👤 Moi</button>
+    <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
+  </div>
+</header>
+<div class="chips" id="couches" role="group" aria-label="Carte à apprendre"></div>
+<div class="seg" id="modes" role="group" aria-label="Mode de jeu">
+  <button type="button" data-m="decouvrir">Découvrir</button>
+  <button type="button" data-m="quiz">Quiz</button>
+  <button type="button" data-m="controle">Contrôle</button>
+  <button type="button" data-m="erreurs">Mes erreurs</button>
+</div>
+<div class="ask"><p id="q" aria-live="polite"></p><span class="pill" id="compte"></span><button class="ico" type="button" id="noms" aria-pressed="false" title="Montrer tous les noms" hidden>Aa</button><button class="ico" type="button" id="redire" aria-label="Répéter la question" title="Répéter">🗣️</button></div>
+<div class="board">
+  <svg id="carte" role="img" aria-label="Carte muette de la France avec l'outre-mer"></svg>
+  <div class="end" id="fin" hidden></div>
+</div>
+<p class="si-gratuit" style="text-align:center;margin:14px 0 0"><button class="btn gold" type="button" data-offre>🔓 Toute la carte de France : 4,99 € à vie</button><br><span class="petit">ou le Pass tous les jeux à 14,99 € (avec la frise d'histoire, Ma dictée et Tables Express)</span></p>
+</main>
+
+<section class="info">
+<h2>La carte muette, mais en jeu</h2>
+<p>À l'école, on apprend la carte de France sur une carte muette : il faut placer les fleuves, les montagnes, les régions et leurs capitales. Ici, l'enfant touche la carte, la voix lit la question et le jeu corrige tout de suite. Après deux erreurs, la bonne réponse clignote.</p>
+<ul>
+<li><b>Fleuves</b> : la Seine, la Loire, la Garonne, le Rhône et le Rhin, les grands fleuves du programme.</li>
+<li><b>Montagnes</b> : les Alpes, les Pyrénées, le Massif central, le Jura, les Vosges et les montagnes de Corse.</li>
+<li><b>Régions</b> : les 18 régions, dont 5 en outre-mer, et leurs <b>capitales</b> régionales.</li>
+<li><b>Départements</b> : les 101 départements, avec leur <b>numéro</b> et leur <b>préfecture</b>. Paris et la petite couronne ont un zoom.</li>
+</ul>
+<h2>Gratuit et version complète</h2>
+<p>Gratuit : le mode Découvrir sur toutes les cartes, et les quiz des fleuves et des montagnes. Le <a href="./">puzzle des 13 régions</a> reste gratuit lui aussi.</p>
+<p>Version complète, 4,99 € une seule fois : tous les quiz, le <b>contrôle sur carte muette noté sur 20</b> (questions mélangées, comme une évaluation en classe), <b>Mes erreurs</b> pour réviser ce qui n'est pas encore su, et un <b>profil par enfant</b> (jusqu'à 4) avec ses étoiles et ses notes.</p>
+<h2>Pour les parents et les enseignants</h2>
+<p>Les repères suivent le programme de géographie de l'école : grands fleuves et principaux massifs en CE2, régions et capitales régionales au cycle 3. Le jeu fonctionne sur téléphone, tablette et ordinateur, sans inscription ni publicité. Les contours viennent de l'IGN (Admin Express, licence ouverte), les noms des chefs-lieux du découpage administratif publié par Etalab, et le tracé des fleuves de Natural Earth.</p>
+<div class="links">
+<a href="frise.html"><b>La frise d'histoire</b><span>Les dates du CM1 et du CM2 à placer sur la frise, de Clovis à l'euro.</span></a>
+<a href="./"><b>Le puzzle des 13 régions</b><span>Gratuit : glisse chaque région à sa place.</span></a>
+<a href="https://dictee.wagramconseil.fr/"><b>Ma dictée</b><span>Des dictées lues à voix haute, du CP au CM2.</span></a>
+<a href="https://jeux.wagramconseil.fr/"><b>Tables Express</b><span>Les tables de multiplication en jeu.</span></a>
+</div>
+</section>
+<footer>Édité par <a href="https://wagramconseil.fr/">Wagram Conseil</a> · <a href="legal.html">Mentions légales, conditions de vente et confidentialité</a></footer>
+<script src="js/france-data.js"></script>
+<script src="js/commun.js"></script>
+<script src="js/france.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>
