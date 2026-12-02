@@ -219,7 +219,7 @@
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
     if (premium) { S.couche = 'regions'; }
     var h = location.hash.slice(1); if (COUCHES[h]) { S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; }
-    majEtoiles(); partie(); WG.initAchat();
+    majEtoiles(); partie(); WG.initAchat('geo');
   }
   window.__carte = { etat: function () { return S; }, couches: COUCHES, elements: elements }; // pour les tests automatiques
   init();
