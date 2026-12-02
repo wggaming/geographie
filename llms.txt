@@ -11,5 +11,5 @@
 
 ## Du même éditeur
 - [Ma dictée](https://dictee.wagramconseil.fr/): dictées lues à voix haute du CP au CM2, l'enfant s'entraîne seul.
-- [Jeux Express](https://jeux.wagramconseil.fr/): jeux chronométrés pour réviser les tables de multiplication et le calcul mental.
+- [Jeux Express](https://jeux.wagramconseil.fr/tables-express.html): jeux chronométrés pour réviser les tables de multiplication et le calcul mental.
 - [Wagram Conseil](https://wagramconseil.fr/): éditeur du site.

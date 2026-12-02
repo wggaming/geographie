@@ -90,7 +90,7 @@
       store.set('code', r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
       history.replaceState(null, '', location.pathname);
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
-        (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre aussi <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (photos de leçon et correction). Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
+        (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre aussi <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (photos de leçon et correction). Le code <a href="https://jeux.wagramconseil.fr/tables-express.html">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
         '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
     }).catch(function () { $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.'; });
   }
@@ -116,7 +116,7 @@
   /* ---------- voix et sons ---------- */
   var son = store.get('son', true), AC = null, voix = null;
 /* Voix commune des jeux Wagram (02/12/2026, demande de Matthieu) : voix de femme par défaut, voix d'homme si l'enfant
-   a répondu « Un maître » sur https://jeux.wagramconseil.fr/nos-jeux.html.
+   a répondu « Un maître » sur https://jeux.wagramconseil.fr/.
    Le choix est dans le cookie de domaine wg_maitre (maitresse | maitre ; absent = voix de femme), partagé par tous les sous-domaines
    (clé convenue avec le fil des jeux matières le 02/12) ; la classe est dans wg_classe (CP | CE1 | CE2 | CM1 | CM2).
    L'API de synthèse vocale ne donne pas le genre d'une voix : on le devine d'après son nom (Apple, Google, Microsoft, Android).
