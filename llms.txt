@@ -13,3 +13,5 @@
 - [Ma dictée](https://dictee.wagramconseil.fr/): dictées lues à voix haute du CP au CM2, l'enfant s'entraîne seul.
 - [Jeux Express](https://jeux.wagramconseil.fr/): jeux chronométrés pour réviser les tables de multiplication et le calcul mental.
 - [Wagram Conseil](https://wagramconseil.fr/): éditeur du site.
+- [Français en jeu](https://francais.wagramconseil.fr/): lire, conjuguer, accorder, du CP au CM2.
+- [Tous nos jeux pour réviser](https://jeux.wagramconseil.fr/nos-jeux.html): la liste complète, classe par classe, et les prix.
