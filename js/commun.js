@@ -115,7 +115,7 @@
 
   /* ---------- voix et sons ---------- */
   var son = store.get('son', true), AC = null, voix = null;
-  function voixFr() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr-FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) {} }
+  function voixFr() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); var sc = function (v) { return (/fr-FR/i.test(v.lang) ? 4 : 0) + (/amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|denise|eloise|éloïse|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|virginie|google français|female|femme/i.test(v.name) ? 3 : 0) - (/thomas|daniel|jacques|nicolas|\bpaul\b|henri|alain|claude|jérôme|jerome|maurice|\byves\b|rémy|remy|\bmale\b|homme/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0); }; v.sort(function (a, b) { return sc(b) - sc(a); }); voix = v[0] || null; /* voix de femme par défaut */ } catch (e) {} }
   try { voixFr(); speechSynthesis.onvoiceschanged = voixFr; } catch (e) {}
   function dire(t) { if (!son) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
   function ton(seq) {
