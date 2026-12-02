@@ -1,5 +1,7 @@
 # Le jeu des 13 régions de France
 
+**Site en ligne : [geographie.wagramconseil.fr](https://geographie.wagramconseil.fr/)** · tous les jeux et simulateurs : [jeux.wagramconseil.fr/nos-jeux.html](https://jeux.wagramconseil.fr/nos-jeux.html) · [vote.wagramconseil.fr](https://vote.wagramconseil.fr/) · [frais.wagramconseil.fr](https://frais.wagramconseil.fr/) · [freelance.wagramconseil.fr](https://freelance.wagramconseil.fr/)
+
 Site statique (GitHub Pages) servi sur https://geographie.wagramconseil.fr/ : un puzzle, un quiz et un mode découverte pour apprendre les 13 régions de France métropolitaine. Gratuit.
 
 - `index.html` : le jeu complet (carte en SVG intégrée) et la page d'information.
