@@ -2,82 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Frise chronologique CM1 CM2 en jeu : les dates d'histoire</title>
-<meta name="description" content="Les repères d'histoire du CM1 et du CM2 en jeu : placer les événements sur la frise chronologique, retrouver les dates, remettre dans l'ordre. De Clovis à l'euro, avec les dynasties de rois, 1789 et les guerres mondiales.">
-<link rel="canonical" href="https://geographie.wagramconseil.fr/frise.html">
-<meta property="og:title" content="La frise d'histoire du CM1 et du CM2, en jeu">
-<meta property="og:description" content="Clovis, Charlemagne, 1789, Napoléon, 1914-1918… L'enfant place chaque événement sur la frise et le jeu corrige.">
-<meta property="og:url" content="https://geographie.wagramconseil.fr/frise.html">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#bfe3f7">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"WebApplication","name":"La frise d'histoire CM1-CM2 en jeu","url":"https://geographie.wagramconseil.fr/frise.html","applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","inLanguage":"fr","offers":[{"@type":"Offer","name":"Le Moyen Âge","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Frise complète, code à vie","price":"4.99","priceCurrency":"EUR"}]},
-{"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Quelles dates d'histoire apprendre en CM1 ?","acceptedAnswer":{"@type":"Answer","text":"Par exemple : vers 481 Clovis roi des Francs, 800 sacre de Charlemagne, 987 Hugues Capet, la guerre de Cent Ans (1337-1453), 1492 Christophe Colomb, 1515 Marignan, 1598 l'édit de Nantes, 1682 Louis XIV à Versailles et le 14 juillet 1789."}},
-{"@type":"Question","name":"Quelles dates d'histoire apprendre en CM2 ?","acceptedAnswer":{"@type":"Answer","text":"Par exemple : 1792 la République, 1804 Napoléon Ier, 1848 le suffrage universel masculin et l'abolition de l'esclavage, 1881-1882 les lois Jules Ferry, 1905, 1914-1918, le 11 novembre 1918, le 18 juin 1940, le 6 juin 1944, le 8 mai 1945 et 1957 le traité de Rome."}}
-]}]}
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jeux.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La frise d'histoire a déménagé</title>
+<link rel="canonical" href="https://histoire.wagramconseil.fr/">
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=https://histoire.wagramconseil.fr/">
+<script>location.replace('https://histoire.wagramconseil.fr/' + location.search + location.hash);</script>
 </head>
-<body>
-<main class="game">
-<header>
-  <h1>La frise d'histoire</h1>
-  <div class="top">
-    <span class="pill" aria-live="polite"><b>★</b> <span id="etoiles">0</span></span>
-    <button class="pill" type="button" id="profil">👤 Moi</button>
-    <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
-  </div>
-</header>
-<div class="chips" id="periodes" role="group" aria-label="Période"></div>
-<div class="seg" id="modes" role="group" aria-label="Mode de jeu">
-  <button type="button" data-m="frise">Frise</button>
-  <button type="button" data-m="dates">Dates</button>
-  <button type="button" data-m="ordre">Ordre</button>
-  <button type="button" data-m="controle">Contrôle</button>
-  <button type="button" data-m="erreurs">Erreurs</button>
-</div>
-<div class="ask"><p id="q" aria-live="polite"></p><span class="pill" id="compte"></span><button class="ico" type="button" id="redire" aria-label="Répéter" title="Répéter">🗣️</button></div>
-<div id="zone"></div>
-<div class="end" id="fin" style="position:fixed;z-index:40" hidden></div>
-<p class="si-gratuit" style="text-align:center;margin:16px 0 0"><button class="btn gold" type="button" data-offre>🔓 Toute la frise CM1-CM2 : 4,99 € à vie</button><br><span class="petit">ou le Pass tous les jeux à 14,99 € (avec la carte de France, Ma dictée et Tables Express)</span></p>
-</main>
-
-<section class="info">
-<h2>La frise chronologique, mais en jeu</h2>
-<p>En classe, la frise arrive souvent « muette » : les dates sont là, il faut écrire les événements. Ici, l'enfant touche la bonne date, la voix lit chaque événement et le jeu corrige tout de suite. Trois jeux : <b>Frise</b> (placer l'événement), <b>Dates</b> (retrouver l'année) et <b>Ordre</b> (du plus ancien au plus récent).</p>
-<h2>Les repères du CM1</h2>
-<ul>
-<li>Vers 481 : Clovis devient roi des Francs. 800 : Charlemagne est sacré empereur. 987 : Hugues Capet devient roi.</li>
-<li>Les dynasties : Mérovingiens, Carolingiens, Capétiens, Valois, Bourbons.</li>
-<li>1337-1453 : la guerre de Cent Ans. 1492 : Christophe Colomb en Amérique. 1515 : Marignan. 1598 : l'édit de Nantes. 1682 : Louis XIV à Versailles.</li>
-<li>1789 : les États généraux, le serment du Jeu de paume, la prise de la Bastille, la nuit du 4 août, la Déclaration des droits de l'homme et du citoyen.</li>
-</ul>
-<h2>Les repères du CM2</h2>
-<ul>
-<li>1792 : la République. 1804 : Napoléon Ier empereur. 1815 : Waterloo.</li>
-<li>1848 : suffrage universel masculin et abolition de l'esclavage. 1881-1882 : les lois Jules Ferry. 1905 : séparation des Églises et de l'État.</li>
-<li>1914-1918 et le 11 novembre 1918. 1939-1945, le 18 juin 1940, le 6 juin 1944 et le 8 mai 1945.</li>
-<li>1944 : le droit de vote des femmes. 1945 : la Sécurité sociale. 1957 : le traité de Rome. 1992 : Maastricht.</li>
-</ul>
-<h2>Gratuit et version complète</h2>
-<p>Gratuit : le Moyen Âge, dans les trois jeux. Version complète, 4,99 € une seule fois : toutes les périodes du CM1 et du CM2, les dynasties, le <b>contrôle noté sur 20</b>, <b>Mes erreurs</b> pour réviser et un <b>profil par enfant</b>. Les repères suivent ceux du programme d'histoire du cycle 3.</p>
-<div class="links">
-<a href="france.html"><b>La carte de France</b><span>Fleuves, montagnes, régions et départements sur la carte muette.</span></a>
-<a href="./"><b>Le puzzle des 13 régions</b><span>Gratuit : glisse chaque région à sa place.</span></a>
-<a href="https://dictee.wagramconseil.fr/"><b>Ma dictée</b><span>Des dictées lues à voix haute, du CP au CM2.</span></a>
-<a href="https://jeux.wagramconseil.fr/"><b>Tables Express</b><span>Les tables de multiplication en jeu.</span></a>
-</div>
-</section>
-<footer>Édité par <a href="https://wagramconseil.fr/">Wagram Conseil</a> · <a href="legal.html">Mentions légales, conditions de vente et confidentialité</a></footer>
-<script src="js/frise-data.js"></script>
-<script src="js/commun.js"></script>
-<script src="js/frise.js"></script>
-<script src="stats.js"></script>
+<body style="font:18px/1.5 system-ui,sans-serif;padding:24px">
+<p>La frise d'histoire est maintenant sur <a href="https://histoire.wagramconseil.fr/">histoire.wagramconseil.fr</a>.</p>
 </body>
 </html>

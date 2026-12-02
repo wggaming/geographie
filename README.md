@@ -10,9 +10,9 @@ Site statique (GitHub Pages) servi sur https://geographie.wagramconseil.fr/ : un
 ## Jeux complets (payants)
 
 - `france.html` + `js/france.js` : la carte de France complète (régions avec l'outre-mer, capitales, départements, numéros, préfectures, fleuves, montagnes ; Découvrir, Quiz, Contrôle /20, Mes erreurs). Gratuit : Découvrir, quiz fleuves et montagnes.
-- `frise.html` + `js/frise.js` + `js/frise-data.js` (repères à modifier ici) : la frise d'histoire CM1-CM2 (Frise, Dates, Ordre, Contrôle /20, Erreurs). Gratuit : le Moyen Âge.
-- `js/commun.js` : code d'accès, offre et achat, profils (4 enfants), voix et sons. Prix affichés en tête de fichier. `jeux.css` : styles communs.
+- La frise d'histoire a déménagé sur histoire.wagramconseil.fr (dépôt wggaming/histoire) ; `frise.html` ne fait plus que rediriger.
+- `js/commun.js` (identique dans wggaming/histoire) : code d'accès, offre et achat, profils (4 enfants), voix et sons. Prix affichés en tête de fichier. `jeux.css` : styles communs.
 - `js/france-data.js` est généré par `outils/carte.py` (contours IGN via france-geojson, chefs-lieux Etalab `@etalab/decoupage-administratif`, fleuves Natural Earth).
 - Paiement et codes : Worker Cloudflare `dictee-ia` (dépôt wggaming/dictee, actions `acheter_jeu`, `retour`, `verifier`). Codes GE- (carte, 4,99 €), FR- (frise, 4,99 €), PA- (Pass, 14,99 € : tout, y compris les photos de Ma dictée ; le code Tables Express part par mail via le script Google de tables-express).
-- Tests : `python3 -m http.server 8080` puis `node test/france.mjs` et `node test/frise.mjs` (390 px, service de paiement simulé).
+- Tests : `python3 -m http.server 8080` puis `node test/france.mjs` (390 px, service de paiement simulé).
 
