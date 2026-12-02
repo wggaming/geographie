@@ -1,0 +1,12 @@
+# Le jeu des 13 régions de France (géographie pour enfants)
+
+> Site français gratuit pour apprendre les 13 régions de France métropolitaine en jouant, sur téléphone, tablette ou ordinateur, sans inscription ni publicité. Trois modes : un puzzle où l'enfant fait glisser chaque région à sa place sur la carte (indices de direction, zone qui clignote après deux essais), un quiz où il touche la région demandée, et un mode découverte qui lit le nom de la région, son chef-lieu et son nombre de départements. Noms lus à voix haute, étoiles et record. Contours des régions issus des données IGN (Admin Express, licence ouverte). Site édité par WG Conseil (France).
+
+## Pages
+- [Le jeu](https://geographie.wagramconseil.fr/): puzzle, quiz et découverte des 13 régions, avec le tableau des régions, chefs-lieux et départements.
+- [Mentions légales et confidentialité](https://geographie.wagramconseil.fr/legal.html)
+
+## Du même éditeur
+- [Ma dictée](https://dictee.wagramconseil.fr/): dictées lues à voix haute du CP au CM2, l'enfant s'entraîne seul.
+- [Jeux Express](https://jeux.wagramconseil.fr/): jeux chronométrés pour réviser les tables de multiplication et le calcul mental.
+- [Wagram Conseil](https://wagramconseil.fr/): éditeur du site.
