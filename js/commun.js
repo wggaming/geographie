@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var SERVICE = 'https://dictee-ia.wagramconseil15.workers.dev';
-  var PRIX = { geo: '4,99 €', frise: '4,99 €', pass: '14,99 €' };
+  var PRIX = { geo: '4,99 €', frise: '4,99 €', pass: '19,99 €' };
   var NOMS = { geo: 'la carte de France complète', frise: 'la frise d\'histoire complète' };
   var CONTACT = 'matthieu@wagramconseil.fr';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -46,7 +46,7 @@
     };
     var unJeu = '<div class="offre"><h3>' + (prod === 'geo' ? 'Carte de France complète' : 'Frise d\'histoire complète') + ' · <span class="prix">' + PRIX[prod] + '</span></h3><ul>' + listes[prod].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
       '<button class="btn main" type="button" data-p="' + prod + '">Débloquer pour ' + PRIX[prod] + ', à vie</button></div>';
-    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><p class="petit" style="margin:0 0 4px"><b>Les 8 jeux pour 14,99 € au lieu de 41,92 € à l\'unité</b>, soit 1,87 € par jeu.</p><ul><li>' + (prod === 'geo' ? 'La carte de France complète <b>et</b> la frise d\'histoire' : 'La frise d\'histoire <b>et</b> la carte de France complète') + '</li><li>Les versions complètes de <b>maths, français, anglais et sciences</b> (4,99 € chacune)</li><li>Ma dictée : photos de leçon et correction de copie (6,99 € seule)</li><li>Tables Express illimité, code envoyé par mail (4,99 € seul)</li></ul>' +
+    var lePass = '<div class="offre pass"><h3>Pass famille · <span class="prix">' + PRIX.pass + '</span></h3><p class="petit" style="margin:0 0 4px"><b>Tous nos jeux, toutes les classes du CP au CM2</b>, pour tous les enfants de la maison.</p><ul><li>' + (prod === 'geo' ? 'La carte de France complète <b>et</b> la frise d\'histoire' : 'La frise d\'histoire <b>et</b> la carte de France complète') + '</li><li><b>Maths, français, anglais et sciences</b>, toutes les classes</li><li>Ma dictée : photos de leçon et correction de copie (6,99 € seule)</li><li>Tables Express illimité, code envoyé par mail (4,99 € seul)</li></ul>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
       '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
     var m = modal('<h2>' + (raison ? esc(raison) : 'Débloque ' + NOMS[prod]) + '</h2>' + lePass + unJeu +
@@ -159,7 +159,7 @@ function wgVoixScore(v) {
       if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu (Tables Express, Ma dictée) */
       var o = location.search.match(/[?&]offre=(pass|geo|frise)/);
-      if (o && prod) { history.replaceState(null, '', location.pathname + location.hash); if (!droit(o[1] === 'pass' ? 'pass' : prod)) offre(o[1] === 'pass' ? prod : o[1], o[1] === 'pass' ? 'Le Pass tous les jeux' : null, o[1] === 'pass'); }
+      if (o && prod) { history.replaceState(null, '', location.pathname + location.hash); if (!droit(o[1] === 'pass' ? 'pass' : prod)) offre(o[1] === 'pass' ? prod : o[1], o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass'); }
     }
   };
 })();
