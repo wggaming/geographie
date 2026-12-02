@@ -115,7 +115,24 @@
 
   /* ---------- voix et sons ---------- */
   var son = store.get('son', true), AC = null, voix = null;
-  function voixFr() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); var sc = function (v) { return (/fr-FR/i.test(v.lang) ? 4 : 0) + (/amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|denise|eloise|éloïse|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|virginie|google français|female|femme/i.test(v.name) ? 3 : 0) - (/thomas|daniel|jacques|nicolas|\bpaul\b|henri|alain|claude|jérôme|jerome|maurice|\byves\b|rémy|remy|\bmale\b|homme/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0); }; v.sort(function (a, b) { return sc(b) - sc(a); }); voix = v[0] || null; /* voix de femme par défaut */ } catch (e) {} }
+/* Voix commune des jeux Wagram (02/12/2026, demande de Matthieu) : voix de femme par défaut, voix d'homme si l'enfant
+   a répondu « Un maître » sur https://jeux.wagramconseil.fr/nos-jeux.html.
+   Le choix est dans le cookie de domaine wg_maitre (maitresse | maitre ; absent = voix de femme), partagé par tous les sous-domaines
+   (clé convenue avec le fil des jeux matières le 02/12) ; la classe est dans wg_classe (CP | CE1 | CE2 | CM1 | CM2).
+   L'API de synthèse vocale ne donne pas le genre d'une voix : on le devine d'après son nom (Apple, Google, Microsoft, Android).
+   Usage : ajouter wgVoixScore(v) au score de tri des voix ; la voix du bon genre passe devant (+10), l'autre derrière (-10). */
+function wgVoixGenre() { return /(?:^|; )wg_maitre=maitre(?:;|$)/.test(document.cookie) ? 'h' : 'f'; }
+function wgVoixScore(v) {
+  var F = /am[ée]lie|audrey|aur[ée]lie|marie|julie|hortense|denise|c[ée]line|virginie|chantal|h[ée]l[èe]ne|\bl[ée]a\b|elsa|[ée]lo[iï]se|vivienne|brigitte|coralie|ariane|sylvie|jos[ée]phine|yvette|charline|jacqueline|google fran|female|femme|samantha|kate|serena|karen|moira|tessa|fiona|victoria|susan|hazel|libby|sonia|maisie|emma|amy|ava|allison|zira|jenny|aria|joanna|salli/i;
+  var H = /thomas|daniel|henri|\bpaul\b|nicolas|jacques|r[ée]my|antoine|\bjean\b|alain|fabrice|guillaume|g[ée]rard|j[ée]r[ôo]me|maurice|\byves\b|louis|thierry|mathieu|olivier|\bmale\b|homme|arthur|oliver|\balex\b|\bfred\b|ryan|george|\bguy\b|david|mark|james|eric|brian|matthew|joey|justin/i;
+  var g = wgVoixGenre(), n = (v && v.name) || '';
+  if (/female/i.test(n)) return g === 'f' ? 10 : -10;
+  var f = F.test(n), h = H.test(n);
+  if (f && !h) return g === 'f' ? 10 : -10;
+  if (h && !f) return g === 'h' ? 10 : -10;
+  return 0;
+}
+  function voixFr() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); var sc = function (v) { return (/fr-FR/i.test(v.lang) ? 4 : 0) + (/amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|denise|eloise|éloïse|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|virginie|google français|female|femme/i.test(v.name) ? 3 : 0) - (/thomas|daniel|jacques|nicolas|\bpaul\b|henri|alain|claude|jérôme|jerome|maurice|\byves\b|rémy|remy|\bmale\b|homme/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0) + (typeof wgVoixScore === 'function' ? wgVoixScore(v) : 0); }; v.sort(function (a, b) { return sc(b) - sc(a); }); voix = v[0] || null; /* voix de femme par défaut */ } catch (e) {} }
   try { voixFr(); speechSynthesis.onvoiceschanged = voixFr; } catch (e) {}
   function dire(t) { if (!son) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
   function ton(seq) {
