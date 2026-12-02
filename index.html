@@ -225,7 +225,7 @@ let voice=null;
 function speak(t){
   if(!S.sound)return;
   try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();
-    voice=voice||ss.getVoices().find(v=>/^fr/i.test(v.lang))||null;
+    if(!voice){const sc=function (v) { return (/fr-FR/i.test(v.lang) ? 4 : 0) + (/amélie|amelie|audrey|aurélie|aurelie|marie|julie|hortense|denise|eloise|éloïse|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|virginie|google français|female|femme/i.test(v.name) ? 3 : 0) - (/thomas|daniel|jacques|nicolas|\bpaul\b|henri|alain|claude|jérôme|jerome|maurice|\byves\b|rémy|remy|\bmale\b|homme/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0); };voice=ss.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a))[0]||null;} /* voix de femme par défaut */
     const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.rate=.95;ss.speak(u);}catch(e){}
 }
 function say(text,voiceText){msgEl.textContent=text;if(voiceText)speak(voiceText)}
