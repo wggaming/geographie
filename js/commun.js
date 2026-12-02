@@ -37,19 +37,19 @@
   }
 
   /* ---------- offre et achat ---------- */
-  function offre(prod, raison) {
+  function offre(prod, raison, passDabord) {
     track('offre-vue-' + prod);
     var autre = prod === 'geo' ? 'frise' : 'geo';
     var listes = {
       geo: ['Les 18 régions avec l\'outre-mer et leurs capitales', 'Les 101 départements, leurs numéros et leurs préfectures', 'Les grands fleuves et les montagnes en quiz', 'Le contrôle sur carte muette, noté sur 20', 'Mes erreurs : on révise ce qui coince', 'Un profil par enfant (jusqu\'à 4)'],
       frise: ['Toutes les périodes du CM1 et du CM2, de Clovis à l\'euro', 'Les dynasties des rois de France', 'La frise muette, le quiz des dates et les événements dans l\'ordre', 'Le contrôle noté sur 20 et la révision des erreurs', 'Un profil par enfant (jusqu\'à 4)']
     };
-    var m = modal('<h2>' + (raison ? esc(raison) : 'Débloque ' + NOMS[prod]) + '</h2>' +
-      '<div class="offre"><h3>' + (prod === 'geo' ? 'Carte de France complète' : 'Frise d\'histoire complète') + ' · <span class="prix">' + PRIX[prod] + '</span></h3><ul>' + listes[prod].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      '<button class="btn main" type="button" data-p="' + prod + '">Débloquer pour ' + PRIX[prod] + ', à vie</button></div>' +
-      '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><ul><li>' + (prod === 'geo' ? 'La carte de France complète <b>et</b> la frise d\'histoire' : 'La frise d\'histoire <b>et</b> la carte de France complète') + '</li><li>Ma dictée : photos de leçon et correction de copie (6,99 € seule)</li><li>Tables Express illimité, code envoyé par mail (4,99 € seul)</li></ul>' +
+    var unJeu = '<div class="offre"><h3>' + (prod === 'geo' ? 'Carte de France complète' : 'Frise d\'histoire complète') + ' · <span class="prix">' + PRIX[prod] + '</span></h3><ul>' + listes[prod].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<button class="btn main" type="button" data-p="' + prod + '">Débloquer pour ' + PRIX[prod] + ', à vie</button></div>';
+    var lePass = '<div class="offre pass"><h3>Pass tous les jeux · <span class="prix">' + PRIX.pass + '</span></h3><ul><li>' + (prod === 'geo' ? 'La carte de France complète <b>et</b> la frise d\'histoire' : 'La frise d\'histoire <b>et</b> la carte de France complète') + '</li><li>Ma dictée : photos de leçon et correction de copie (6,99 € seule)</li><li>Tables Express illimité, code envoyé par mail (4,99 € seul)</li></ul>' +
       '<form id="f-pass" hidden><label class="petit">Prénom et nom<input class="field" name="nom" autocomplete="name" required minlength="3"></label><label class="petit">Adresse mail (pour le code Tables Express)<input class="field" name="mail" type="email" autocomplete="email" required></label></form>' +
-      '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>' +
+      '<button class="btn gold" type="button" data-p="pass">Prendre le Pass : ' + PRIX.pass + ', à vie</button></div>';
+    var m = modal('<h2>' + (raison ? esc(raison) : 'Débloque ' + NOMS[prod]) + '</h2>' + (passDabord ? lePass + unJeu : unJeu + lePass) +
       '<p class="petit">Paiement unique et sécurisé par Mollie, sans abonnement. Le code s\'affiche juste après le paiement. <a href="legal.html#cgv">Conditions de vente</a></p>' +
       '<p class="err" id="a-err" hidden></p>' +
       '<details><summary>J\'ai déjà un code</summary><input class="field" id="a-code" placeholder="GE-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="a-ok">Valider le code</button></details>');
@@ -138,6 +138,11 @@
     dire: dire, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention,
-    initAchat: function () { if (/[?&]achat=1/.test(location.search)) retourAchat(0); }
+    initAchat: function (prod) {
+      if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
+      /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu (Tables Express, Ma dictée) */
+      var o = location.search.match(/[?&]offre=(pass|geo|frise)/);
+      if (o && prod) { history.replaceState(null, '', location.pathname + location.hash); if (!droit(o[1] === 'pass' ? 'pass' : prod)) offre(o[1] === 'pass' ? prod : o[1], o[1] === 'pass' ? 'Le Pass tous les jeux' : null, o[1] === 'pass'); }
+    }
   };
 })();
