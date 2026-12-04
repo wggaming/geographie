@@ -92,18 +92,22 @@
       store.set('code', c); track('code-ok'); m.close(); location.reload();
     }).catch(function (e) { err(msg(e)); });
   }
-  function retourAchat(essai) {
+  function retourAchat(essai, prod) {
     var id = store.get('paiement', '');
     if (!id) return;
     var m = $('.modal') || modal('<h2>Merci !</h2><p id="r-txt">Je vérifie le paiement…</p>');
     appeler('retour', { paiement: id }).then(function (r) {
-      if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1); }, 4000); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
+      if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1, prod); }, 4000); track('achat-attente-longue'); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
       store.set('code', r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
       history.replaceState(null, '', location.pathname);
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
         (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre aussi <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (photos de leçon et correction). Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
         '<div class="go"><button class="btn main" type="button" onclick="location.reload()">C\'est parti !</button></div>';
-    }).catch(function () { $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.'; });
+    }).catch(function (e) {
+      /* paiement annulé ou refusé : on le dit, on oublie ce paiement et on rouvre l'offre (avant : impasse « écris-nous ») */
+      if (e && e.message === 'non_paye') { store.set('paiement', ''); history.replaceState(null, '', location.pathname + location.hash); track('achat-echec'); if (!prod) return $('#r-txt', m).textContent = 'Le paiement n\'est pas allé au bout : rien n\'a été débité. Tu peux réessayer quand tu veux.'; m.close(); offre(prod, 'Le paiement n\'est pas allé au bout : rien n\'a été débité', false); return; }
+      $('#r-txt', m).innerHTML = 'Je n\'arrive pas à vérifier le paiement. Écris à <a href="mailto:' + CONTACT + '">' + CONTACT + '</a> : tu recevras ton code.';
+    });
   }
 
   /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ---------- */
@@ -167,7 +171,7 @@ function wgVoixScore(v) {
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention,
     initAchat: function (prod) {
-      if (/[?&]achat=1/.test(location.search)) return retourAchat(0);
+      if (/[?&]achat=1/.test(location.search)) return retourAchat(0, prod);
       /* ?offre=pass : arrivée depuis l'écran de fin des parties gratuites d'un autre jeu (Tables Express, Ma dictée) */
       var o = location.search.match(/[?&]offre=(pass|geo|frise)/);
       if (o && prod) { history.replaceState(null, '', location.pathname + location.hash); if (!droit(o[1] === 'pass' ? 'pass' : prod)) offre(o[1] === 'pass' ? prod : o[1], o[1] === 'pass' ? 'Le Pass famille' : null, o[1] === 'pass'); }
