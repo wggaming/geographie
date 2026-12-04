@@ -33,6 +33,11 @@ for (let i = 0; i < 5; i++) {
 if (await p.isHidden('#fin')) throw new Error('pas de fin');
 const note = await p.textContent('#fin .note'); if (!/15 \/ 15/.test(note)) throw new Error('étoiles ' + note);
 await p.screenshot({ path: '/tmp/claude-0/build/fr-fin.png' });
+// fin de partie gratuite -> bouton vers l'offre
+if (!(await p.isVisible('#fin #fin-offre'))) throw new Error('bouton offre de fin absent');
+await p.click('#fin #fin-offre');
+if (!(await p.isVisible('.modal .offre.pass'))) throw new Error('offre de fin absente');
+await p.click('.modal .x');
 // couche verrouillée -> offre
 await p.click('#fin #encore');
 await p.click('#couches [data-c="departements"]');
