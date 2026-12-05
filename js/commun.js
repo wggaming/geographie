@@ -17,7 +17,15 @@
   };
 
   /* ---------- droits ---------- */
-  function prefixe() { var c = store.get('code', ''); return c ? String(c).slice(0, 2).toUpperCase() : ''; }
+  /* Codes partagés entre tous les sites *.wagramconseil.fr (cookie de domaine wg_codes, comme les sites de matières) : un code saisi sur un site vaut partout. */
+  function codesDomaine() { try { var m = document.cookie.match(/(?:^|; )wg_codes=([^;]*)/); return m ? decodeURIComponent(m[1]).split('.').filter(Boolean) : []; } catch (e) { return []; } }
+  function partagerCode(c) {
+    try { var l = codesDomaine(); if (!c || l.indexOf(c) > -1) return; l.push(c);
+      var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
+      document.cookie = 'wg_codes=' + encodeURIComponent(l.join('.')) + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  }
+  function code() { var c = store.get('code', ''); if (c) { partagerCode(c); return c; } return codesDomaine().filter(function (x) { return /^(PA|GE|FR)-/.test(x); })[0] || ''; }
+  function prefixe() { var c = code(); return c ? String(c).slice(0, 2).toUpperCase() : ''; }
   function droit(prod) { var p = prefixe(); return p === 'PA' || (prod === 'geo' && p === 'GE') || (prod === 'frise' && p === 'FR'); }
   /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
   function appareil() {
@@ -89,7 +97,7 @@
     c = c.slice(0, 2) + '-' + c.slice(2, 7) + '-' + c.slice(7);
     appeler('verifier', { code: c }).then(function (r) {
       if (r.produit === 'DI') return err('C\'est un code Ma dictée : il ne débloque pas ce jeu.');
-      store.set('code', c); track('code-ok'); m.close(); location.reload();
+      store.set('code', c); partagerCode(c); track('code-ok'); m.close(); location.reload();
     }).catch(function (e) { err(msg(e)); });
   }
   function retourAchat(essai, prod) {
@@ -98,7 +106,7 @@
     var m = $('.modal') || modal('<h2>Merci !</h2><p id="r-txt">Je vérifie le paiement…</p>');
     appeler('retour', { paiement: id }).then(function (r) {
       if (r.attente) { if (essai < 8) return setTimeout(function () { retourAchat(essai + 1, prod); }, 4000); track('achat-attente-longue'); $('#r-txt', m).textContent = 'Le paiement est encore en cours. Recharge la page dans une minute.'; return; }
-      store.set('code', r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
+      store.set('code', r.code); partagerCode(r.code); store.set('paiement', ''); track('achat-ok-' + r.produit);
       history.replaceState(null, '', location.pathname);
       m.querySelector('.card').innerHTML = '<h2>Merci ! Voici ton code ⭐</h2><p class="code-achat">' + esc(r.code) + '</p><p>Il est déjà enregistré sur cet appareil. <b>Note-le</b> pour l\'utiliser sur une autre tablette ou un autre téléphone.</p>' +
         (r.produit === 'PA' ? '<p>Avec le Pass, ce même code ouvre aussi <a href="https://dictee.wagramconseil.fr/">Ma dictée</a> (photos de leçon et correction). Le code <a href="https://jeux.wagramconseil.fr/">Tables Express</a> arrive par mail dans quelques minutes.</p>' : '') +
