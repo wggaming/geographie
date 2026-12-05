@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "Régions de France",
+  "short_name": "Géographie",
+  "description": "Jeu gratuit pour apprendre les 13 régions de France métropolitaine : un puzzle à glisser sur la carte, un quiz et un mode découverte avec les chefs-lieux. Voix, étoiles, sur téléphone, tablette et ordinateur.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#bfe3f7",
+  "theme_color": "#bfe3f7",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
