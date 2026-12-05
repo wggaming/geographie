@@ -20,11 +20,11 @@
   /* Codes partagés entre tous les sites *.wagramconseil.fr (cookie de domaine wg_codes, comme les sites de matières) : un code saisi sur un site vaut partout. */
   function codesDomaine() { try { var m = document.cookie.match(/(?:^|; )wg_codes=([^;]*)/); return m ? decodeURIComponent(m[1]).split('.').filter(Boolean) : []; } catch (e) { return []; } }
   function partagerCode(c) {
-    try { var l = codesDomaine(); if (!c || l.indexOf(c) > -1) return; l.push(c);
+    try { var l = codesDomaine(); if (!c) return; if (l.indexOf(c) < 0) l.push(c); // réécrit à chaque visite : Safari efface les cookies posés en JavaScript après 7 jours
       var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
       document.cookie = 'wg_codes=' + encodeURIComponent(l.join('.')) + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
   }
-  function code() { var c = store.get('code', ''); if (c) { partagerCode(c); return c; } return codesDomaine().filter(function (x) { return /^(PA|GE|FR)-/.test(x); })[0] || ''; }
+  function code() { var c = store.get('code', ''); if (c) { partagerCode(c); return c; } var d = codesDomaine().filter(function (x) { return /^(PA|GE|FR)-/.test(x); })[0] || ''; if (d) partagerCode(d); return d; }
   function prefixe() { var c = code(); return c ? String(c).slice(0, 2).toUpperCase() : ''; }
   function droit(prod) { var p = prefixe(); return p === 'PA' || (prod === 'geo' && p === 'GE') || (prod === 'frise' && p === 'FR'); }
   /* Identifiant aléatoire de l'appareil (cookie partagé par tous les sites *.wagramconseil.fr) : le service de paiement accepte chaque code sur 3 appareils au plus. */
