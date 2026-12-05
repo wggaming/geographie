@@ -182,11 +182,12 @@
       if (S.etoiles >= max * .7) WG.confettis();
     }
     WG.gagne();
-    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + '<div class="go"><button class="btn main" type="button" id="encore">Rejouer</button>' + (S.mode !== 'controle' ? '<button class="btn" type="button" id="vers-ctrl">Contrôle noté</button>' : '<button class="btn" type="button" id="vers-err">Mes erreurs</button>') + '</div><div class="go" style="margin-top:10px">' + (premium ? '' : '<button class="btn gold" type="button" id="fin-offre">🔓 Toute la carte</button>') + '<button class="btn" type="button" id="defi">📲 Défier un copain</button></div>' + (premium ? '' : '<p class="petit" style="margin:8px 0 0">Régions, 101 départements, préfectures, contrôle noté.</p>') + '</div>';
+    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + '<div id="wg-serie"></div><div class="go"><button class="btn main" type="button" id="encore">Rejouer</button>' + (S.mode !== 'controle' ? '<button class="btn" type="button" id="vers-ctrl">Contrôle noté</button>' : '<button class="btn" type="button" id="vers-err">Mes erreurs</button>') + '</div><div class="go" style="margin-top:10px">' + (premium ? '' : '<button class="btn gold" type="button" id="fin-offre">🔓 Toute la carte</button>') + '<button class="btn" type="button" id="defi">📲 Défier un copain</button></div>' + (premium ? '' : '<p class="petit" style="margin:8px 0 0">Régions, 101 départements, préfectures, contrôle noté.</p>') + '</div>';
     f.hidden = false;
     $('#encore').onclick = partie;
     $('#defi').onclick = function () { var u = 'https://geographie.wagramconseil.fr/france.html?utm_source=partage&utm_medium=defi&utm_campaign=carte', t = 'Je m\'entraîne sur la carte de France : fleuves, montagnes, régions. Tu me bats ?'; if (window.track) track('defi-carte'); if (navigator.share) navigator.share({ title: 'La carte de France', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     var fo = $('#fin-offre'); if (fo) fo.onclick = function () { WG.track('fin-vers-offre'); WG.offre('geo', 'Bravo ! Passe à la carte de France complète'); };
+    if (window.WGSerie) WGSerie.fin($('#wg-serie')); /* série de jours 🔥 (js/serie.js) */
     var vc = $('#vers-ctrl'); if (vc) vc.onclick = function () { choisirMode('controle'); };
     var ve = $('#vers-err'); if (ve) ve.onclick = function () { choisirMode('erreurs'); };
     majEtoiles();
