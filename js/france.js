@@ -8,6 +8,14 @@
   var regNom = {}; FR.regs.forEach(function (r) { regNom[r.c] = r.n; });
   var deps = FR.deps.slice().sort(function (a, b) { return a.c.localeCompare(b.c); });
 
+  /* Mers, océan et pays voisins (06/12) : points placés avec la même projection que outils/carte.py */
+  var VOISINS = (function () {
+    var W = FR.W, H = FR.H, LAT0 = 46.6, K = Math.cos(LAT0 * Math.PI / 180), L0 = -5.3, L1 = 9.7, B0 = 41.25, B1 = 51.2, S = Math.min((W - 140) / ((L1 - L0) * K), (H - 20) / (B1 - B0)), ox = W - 10 - (L1 - L0) * K * S, oy = 10;
+    var P = function (lon, lat) { return [Math.round((ox + (lon - L0) * K * S) * 10) / 10, Math.round((oy + (B1 - lat) * S) * 10) / 10]; };
+    return [['la Manche', 'mer', -2.2, 50.05, 'la mer entre la France et le Royaume-Uni'], ['la mer du Nord', 'mer', 2.35, 51.12, 'la mer au nord, près de Dunkerque'], ['l\'océan Atlantique', 'mer', -3.6, 46.0, 'l\'océan à l\'ouest'], ['la mer Méditerranée', 'mer', 5.0, 42.6, 'la mer au sud, près de Marseille et de la Corse'],
+      ['la Belgique', 'pays', 4.5, 50.55, 'pays voisin au nord'], ['le Luxembourg', 'pays', 6.1, 49.8, 'petit pays voisin au nord-est'], ['l\'Allemagne', 'pays', 8.7, 49.3, 'pays voisin à l\'est, de l\'autre côté du Rhin'], ['la Suisse', 'pays', 7.7, 46.85, 'pays voisin à l\'est, dans les Alpes'], ['l\'Italie', 'pays', 8.3, 44.7, 'pays voisin au sud-est'], ['l\'Espagne', 'pays', -1.4, 42.45, 'pays voisin au sud, de l\'autre côté des Pyrénées'], ['l\'Andorre', 'pays', 1.55, 42.52, 'tout petit pays dans les Pyrénées'], ['le Royaume-Uni', 'pays', -1.1, 51.05, 'pays voisin de l\'autre côté de la Manche']]
+      .map(function (v) { var p = P(v[2], v[3]); return { n: v[0], t: v[1], x: p[0], y: p[1], d: v[4] }; });
+  })();
   /* Chaque couche : ses éléments (clé, nom affiché, question, texte lu en découverte). */
   var COUCHES = {
     regions: { nom: 'Régions', libre: false, tour: 18, items: FR.regs.map(function (r) { return { k: r.c, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où est ' + art(r.n) + ' ?', info: r.n + ' · capitale : ' + r.cap, x: r.lx, y: r.ly }; }) },
@@ -16,7 +24,8 @@
     numeros: { nom: 'Numéros', libre: false, tour: 15, items: deps.map(function (d) { var num = d.c.replace(/^2([AB])$/, '2$1'); return { k: d.c, n: num + ' : ' + d.n, q: 'Touche le département n° <b>' + num + '</b>.', v: 'Où est le département numéro ' + num.split('').join(' ') + ' ?', info: num + ' : ' + d.n, x: d.lx, y: d.ly, lab: num }; }) },
     prefectures: { nom: 'Préfectures', libre: false, tour: 15, items: deps.map(function (d) { return { k: d.c, n: d.n + ' (' + d.pref + ')', q: 'Quel département a pour préfecture <b>' + d.pref + '</b> ? Touche-le.', v: 'Quel département a pour préfecture ' + d.pref + ' ?', info: d.pref + ', préfecture : ' + d.n, x: d.lx, y: d.ly, lab: d.pref }; }) },
     fleuves: { nom: 'Fleuves', libre: true, tour: 5, items: FR.rivers.map(function (r) { return { k: r.n, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où est ' + art(r.n) + ' ?', info: cap1(art(r.n)), x: r.lx, y: r.ly - 8 }; }) },
-    montagnes: { nom: 'Montagnes', libre: true, tour: 6, items: FR.massifs.map(function (m) { return { k: m.n, n: cap1(m.n), q: 'Touche <b>' + m.n + '</b>.', v: 'Où sont ' + m.n + ' ?', info: cap1(m.n), x: m.x, y: m.y - 16 }; }) }
+    montagnes: { nom: 'Montagnes', libre: true, tour: 6, items: FR.massifs.map(function (m) { return { k: m.n, n: cap1(m.n), q: 'Touche <b>' + m.n + '</b>.', v: 'Où sont ' + m.n + ' ?', info: cap1(m.n), x: m.x, y: m.y - 16 }; }) },
+    voisins: { nom: 'Mers et pays voisins', libre: false, tour: 8, items: VOISINS.map(function (v) { return { k: v.n, n: cap1(v.n), q: 'Touche <b>' + v.n + '</b>.', v: 'Où est ' + v.n + ' ?', info: cap1(v.n) + ' : ' + v.d, x: v.x, y: v.y - 16 }; }) }
   };
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   Object.keys(COUCHES).forEach(function (c) { var o = COUCHES[c]; o.by = {}; o.items.forEach(function (i) { o.by[i.k] = i; }); });
@@ -48,17 +57,23 @@
       var g = el('g', { class: 'mt', transform: 'translate(' + m.x + ' ' + m.y + ')', 'data-k': m.n }, els.mts);
       el('path', { d: 'M-15 7L-6 -9L1 2L6 -5L15 7Z' }, g); el('circle', { r: 20, 'data-k': m.n }, g); els.mtEl[m.n] = [g];
     });
+    els.vois = el('g', {}, svg); els.voisEl = {};
+    VOISINS.forEach(function (v) {
+      var g = el('g', { class: 'mt vs ' + v.t, transform: 'translate(' + v.x + ' ' + v.y + ')', 'data-k': v.n }, els.vois);
+      el('path', { d: v.t === 'mer' ? 'M-14 0q3.5 -6 7 0t7 0t7 0M-14 6q3.5 -6 7 0t7 0t7 0' : 'M-4 -10V9M-4 -10H11L7 -5L11 0H-4', style: v.t === 'mer' ? 'fill:none;stroke:#1f6fd6;stroke-width:2.5' : 'fill:#ef476f;stroke:#23264a;stroke-width:1.5' }, g); el('circle', { r: 20, 'data-k': v.n }, g); els.voisEl[v.n] = [g];
+    });
     els.caps = el('g', {}, svg); els.capEl = {};
     FR.caps.forEach(function (c) { var g = el('g', { class: 'cap', 'data-k': c.n }, els.caps); el('circle', { class: 'd', cx: c.x, cy: c.y, r: 5 }, g); el('circle', { class: 'h', cx: c.x, cy: c.y, r: 13, 'data-k': c.n }, g); els.capEl[c.n] = [g]; });
     els.labs = el('g', {}, svg);
     svg.addEventListener('click', toucher);
   }
-  function elements(couche, k) { return (DEP[couche] ? els.depEl : couche === 'regions' ? els.zoneEl : couche === 'fleuves' ? els.rivEl : couche === 'montagnes' ? els.mtEl : els.capEl)[k] || []; }
+  function elements(couche, k) { return (DEP[couche] ? els.depEl : couche === 'regions' ? els.zoneEl : couche === 'fleuves' ? els.rivEl : couche === 'montagnes' ? els.mtEl : couche === 'voisins' ? els.voisEl : els.capEl)[k] || []; }
   function afficherCouche(c) {
     var d = !!DEP[c];
     els.zones.style.display = c === 'regions' ? '' : 'none';
     els.rivers.style.display = c === 'fleuves' ? '' : 'none';
     els.mts.style.display = c === 'montagnes' ? '' : 'none';
+    els.vois.style.display = c === 'voisins' ? '' : 'none';
     els.caps.style.display = c === 'capitales' ? '' : 'none';
     els.regs.style.display = c === 'regions' ? 'none' : '';
     els.deps.querySelectorAll('.dep').forEach(function (p) { p.classList.toggle('hit', d); p.style.pointerEvents = d ? '' : 'none'; });
