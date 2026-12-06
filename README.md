@@ -11,7 +11,7 @@ Site statique (GitHub Pages) servi sur https://geographie.wagramconseil.fr/ : un
 
 ## Jeux complets (payants)
 
-- `france.html` + `js/france.js` : la carte de France complète (régions avec l'outre-mer, capitales, départements, numéros, préfectures, fleuves, montagnes ; Découvrir, Quiz, Contrôle /20, Mes erreurs). Gratuit : Découvrir, quiz fleuves et montagnes.
+- `france.html` + `js/france.js` : la carte de France complète (régions avec l'outre-mer, capitales, départements, numéros, préfectures, fleuves, montagnes, mers et pays voisins (points placés dans `js/france.js`, même projection que `outils/carte.py`) ; Découvrir, Quiz, Contrôle /20, Mes erreurs). Gratuit : Découvrir, quiz fleuves et montagnes.
 - La frise d'histoire a déménagé sur histoire.wagramconseil.fr (dépôt wggaming/histoire) ; `frise.html` ne fait plus que rediriger.
 - `js/commun.js` (identique dans wggaming/histoire) : code d'accès, offre et achat, profils (4 enfants), voix et sons. Prix affichés en tête de fichier. `jeux.css` : styles communs.
 - `js/france-data.js` est généré par `outils/carte.py` (contours IGN via france-geojson, chefs-lieux Etalab `@etalab/decoupage-administratif`, fleuves Natural Earth).
