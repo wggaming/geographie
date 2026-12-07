@@ -16,7 +16,7 @@ Site statique (GitHub Pages) servi sur https://geographie.wagramconseil.fr/ : un
 - `js/commun.js` (identique dans wggaming/histoire) : code d'accès, offre et achat, profils (4 enfants), voix et sons. Prix affichés en tête de fichier. `jeux.css` : styles communs.
 - `js/france-data.js` est généré par `outils/carte.py` (contours IGN via france-geojson, chefs-lieux Etalab `@etalab/decoupage-administratif`, fleuves Natural Earth).
 - Paiement et codes : Worker Cloudflare `dictee-ia` (dépôt wggaming/dictee, actions `acheter_jeu`, `retour`, `verifier`). Codes GE- (carte, 4,99 €), FR- (frise, 4,99 €), PA- (Pass famille, 19,99 € : tout, y compris les photos de Ma dictée ; le code Tables Express part par mail via le script Google de tables-express).
-- Tests : `python3 -m http.server 8080` puis `node test/france.mjs` (390 px, service de paiement simulé).
+- Tests : `node test/textes.test.js` (toutes les questions et textes lus : articles, du / des, est / sont, numéros ; préfectures et chefs-lieux contre une liste de référence), puis `python3 -m http.server 8080` puis `node test/france.mjs` (390 px, service de paiement simulé).
 
 
 ## Barre « Nos jeux » et prix discrets (02/12/2026)

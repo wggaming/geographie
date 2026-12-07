@@ -4,7 +4,13 @@
   'use strict';
   var NS = 'http://www.w3.org/2000/svg', $ = function (s) { return document.querySelector(s); };
   var ART = { 'Île-de-France': "l'Île-de-France", 'Hauts-de-France': 'les Hauts-de-France', 'Grand Est': 'le Grand Est', 'Normandie': 'la Normandie', 'Bretagne': 'la Bretagne', 'Pays de la Loire': 'les Pays de la Loire', 'Centre-Val de Loire': 'le Centre-Val de Loire', 'Bourgogne-Franche-Comté': 'la Bourgogne-Franche-Comté', 'Nouvelle-Aquitaine': 'la Nouvelle-Aquitaine', 'Occitanie': "l'Occitanie", 'Auvergne-Rhône-Alpes': "l'Auvergne-Rhône-Alpes", "Provence-Alpes-Côte d'Azur": "la Provence-Alpes-Côte d'Azur", 'Corse': 'la Corse', 'Guadeloupe': 'la Guadeloupe', 'Martinique': 'la Martinique', 'Guyane': 'la Guyane', 'La Réunion': 'La Réunion', 'Mayotte': 'Mayotte', 'Seine': 'la Seine', 'Loire': 'la Loire', 'Garonne': 'la Garonne', 'Rhône': 'le Rhône', 'Rhin': 'le Rhin' };
+  /* Articles des départements (relecture du 07/12/2026) : « Où est l'Ain ? », « préfecture des Landes », « ça, c'est le Nord ». */
+  'Ain:l\'|Aisne:l\'|Allier:l\'|Alpes-de-Haute-Provence:les |Hautes-Alpes:les |Alpes-Maritimes:les |Ardèche:l\'|Ardennes:les |Ariège:l\'|Aube:l\'|Aude:l\'|Aveyron:l\'|Bouches-du-Rhône:les |Calvados:le |Cantal:le |Charente:la |Charente-Maritime:la |Cher:le |Corrèze:la |Côte-d\'Or:la |Côtes-d\'Armor:les |Creuse:la |Dordogne:la |Doubs:le |Drôme:la |Eure:l\'|Eure-et-Loir:l\'|Finistère:le |Corse-du-Sud:la |Haute-Corse:la |Gard:le |Haute-Garonne:la |Gers:le |Gironde:la |Hérault:l\'|Ille-et-Vilaine:l\'|Indre:l\'|Indre-et-Loire:l\'|Isère:l\'|Jura:le |Landes:les |Loir-et-Cher:le |Loire:la |Haute-Loire:la |Loire-Atlantique:la |Loiret:le |Lot:le |Lot-et-Garonne:le |Lozère:la |Maine-et-Loire:le |Manche:la |Marne:la |Haute-Marne:la |Mayenne:la |Meurthe-et-Moselle:la |Meuse:la |Morbihan:le |Moselle:la |Nièvre:la |Nord:le |Oise:l\'|Orne:l\'|Pas-de-Calais:le |Puy-de-Dôme:le |Pyrénées-Atlantiques:les |Hautes-Pyrénées:les |Pyrénées-Orientales:les |Bas-Rhin:le |Haut-Rhin:le |Rhône:le |Haute-Saône:la |Saône-et-Loire:la |Sarthe:la |Savoie:la |Haute-Savoie:la |Seine-Maritime:la |Seine-et-Marne:la |Yvelines:les |Deux-Sèvres:les |Somme:la |Tarn:le |Tarn-et-Garonne:le |Var:le |Vaucluse:le |Vendée:la |Vienne:la |Haute-Vienne:la |Vosges:les |Yonne:l\'|Territoire de Belfort:le |Essonne:l\'|Hauts-de-Seine:les |Seine-Saint-Denis:la |Val-de-Marne:le |Val-d\'Oise:le '.split('|').forEach(function (x) { var i = x.indexOf(':'), n = x.slice(0, i); if (!ART[n]) ART[n] = x.slice(i + 1) + n; }); // le Rhône et la Loire : déjà là (fleuves)
   var art = function (n) { return ART[n] || n; };
+  var estSont = function (a) { return /^les /.test(a) ? 'sont' : 'est'; };                  // « Où sont les Hauts-de-France ? »
+  var de = function (a) { return a.replace(/^le /, 'du ').replace(/^les /, 'des ').replace(/^(?!du |des )/, 'de '); }; // « capitale du Grand Est »
+  var numVoix = function (n) { return /^\d{3}$/.test(n) ? n.split('').join(' ') : /^0\d$/.test(n) ? 'zéro ' + n.charAt(1) : n.replace(/^2([AB])$/, '2 $1'); }; // 75 → « soixante-quinze », 01 → « zéro un », 971 → « neuf sept un »
+  var voix = function (t) { return t.replace(/ · /g, ', '); };
   var regNom = {}; FR.regs.forEach(function (r) { regNom[r.c] = r.n; });
   var deps = FR.deps.slice().sort(function (a, b) { return a.c.localeCompare(b.c); });
 
@@ -18,14 +24,14 @@
   })();
   /* Chaque couche : ses éléments (clé, nom affiché, question, texte lu en découverte). */
   var COUCHES = {
-    regions: { nom: 'Régions', libre: false, tour: 18, items: FR.regs.map(function (r) { return { k: r.c, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où est ' + art(r.n) + ' ?', info: r.n + ' · capitale : ' + r.cap, x: r.lx, y: r.ly }; }) },
-    capitales: { nom: 'Capitales', libre: false, tour: 18, items: FR.caps.map(function (c) { return { k: c.n, n: c.n, q: 'Où est <b>' + c.n + '</b> ?', v: 'Où est ' + c.n + ' ?', info: c.n + ', capitale de ' + art(regNom[c.r]), x: c.x, y: c.y - 9 }; }) },
-    departements: { nom: 'Départements', libre: false, tour: 15, items: deps.map(function (d) { return { k: d.c, n: d.n, q: 'Touche le département <b>' + d.n + '</b>.', v: 'Où est le département ' + d.n + ' ?', info: d.n + ' (' + d.c + ') · préfecture : ' + d.pref, x: d.lx, y: d.ly }; }) },
-    numeros: { nom: 'Numéros', libre: false, tour: 15, items: deps.map(function (d) { var num = d.c.replace(/^2([AB])$/, '2$1'); return { k: d.c, n: num + ' : ' + d.n, q: 'Touche le département n° <b>' + num + '</b>.', v: 'Où est le département numéro ' + num.split('').join(' ') + ' ?', info: num + ' : ' + d.n, x: d.lx, y: d.ly, lab: num }; }) },
-    prefectures: { nom: 'Préfectures', libre: false, tour: 15, items: deps.map(function (d) { return { k: d.c, n: d.n + ' (' + d.pref + ')', q: 'Quel département a pour préfecture <b>' + d.pref + '</b> ? Touche-le.', v: 'Quel département a pour préfecture ' + d.pref + ' ?', info: d.pref + ', préfecture : ' + d.n, x: d.lx, y: d.ly, lab: d.pref }; }) },
-    fleuves: { nom: 'Fleuves', libre: true, tour: 5, items: FR.rivers.map(function (r) { return { k: r.n, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où est ' + art(r.n) + ' ?', info: cap1(art(r.n)), x: r.lx, y: r.ly - 8 }; }) },
-    montagnes: { nom: 'Montagnes', libre: true, tour: 6, items: FR.massifs.map(function (m) { return { k: m.n, n: cap1(m.n), q: 'Touche <b>' + m.n + '</b>.', v: 'Où sont ' + m.n + ' ?', info: cap1(m.n), x: m.x, y: m.y - 16 }; }) },
-    voisins: { nom: 'Mers et pays voisins', libre: false, tour: 8, items: VOISINS.map(function (v) { return { k: v.n, n: cap1(v.n), q: 'Touche <b>' + v.n + '</b>.', v: 'Où est ' + v.n + ' ?', info: cap1(v.n) + ' : ' + v.d, x: v.x, y: v.y - 16 }; }) }
+    regions: { nom: 'Régions', libre: false, tour: 18, items: FR.regs.map(function (r) { return { k: r.c, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où ' + estSont(art(r.n)) + ' ' + art(r.n) + ' ?', a: art(r.n), info: r.n + ' · capitale : ' + r.cap, x: r.lx, y: r.ly }; }) },
+    capitales: { nom: 'Capitales', libre: false, tour: 18, items: FR.caps.map(function (c) { return { k: c.n, n: c.n, q: 'Où est <b>' + c.n + '</b> ?', v: 'Où est ' + c.n + ' ?', a: c.n, info: c.n + ', capitale ' + de(art(regNom[c.r])), x: c.x, y: c.y - 9 }; }) },
+    departements: { nom: 'Départements', libre: false, tour: 15, items: deps.map(function (d) { return { k: d.c, n: d.n, q: 'Touche le département ' + de(art(d.n)).replace(/^(de |du |des )(.*)$/, '$1<b>$2</b>') + '.', v: 'Où est le département ' + de(art(d.n)) + ' ?', a: art(d.n), info: d.n + ' (' + d.c + ') · préfecture : ' + d.pref, x: d.lx, y: d.ly }; }) },
+    numeros: { nom: 'Numéros', libre: false, tour: 15, items: deps.map(function (d) { var num = d.c.replace(/^2([AB])$/, '2$1'); return { k: d.c, n: num + ' : ' + d.n, q: 'Touche le département n° <b>' + num + '</b>.', v: 'Où est le département numéro ' + numVoix(num) + ' ?', a: 'le ' + num + ' (' + art(d.n) + ')', info: num + ' : ' + d.n, x: d.lx, y: d.ly, lab: num }; }) },
+    prefectures: { nom: 'Préfectures', libre: false, tour: 15, items: deps.map(function (d) { return { k: d.c, n: d.n + ' (' + d.pref + ')', q: 'Quel département a pour préfecture <b>' + d.pref + '</b> ? Touche-le.', v: 'Quel département a pour préfecture ' + d.pref + ' ?', a: art(d.n) + ' (' + d.pref + ')', info: d.pref + ', préfecture ' + de(art(d.n)), x: d.lx, y: d.ly, lab: d.pref }; }) },
+    fleuves: { nom: 'Fleuves', libre: true, tour: 5, items: FR.rivers.map(function (r) { return { k: r.n, n: r.n, q: 'Touche <b>' + art(r.n) + '</b>.', v: 'Où est ' + art(r.n) + ' ?', a: art(r.n), info: cap1(art(r.n)), x: r.lx, y: r.ly - 8 }; }) },
+    montagnes: { nom: 'Montagnes', libre: true, tour: 6, items: FR.massifs.map(function (m) { return { k: m.n, n: cap1(m.n), q: 'Touche <b>' + m.n + '</b>.', v: 'Où ' + estSont(m.n) + ' ' + m.n + ' ?', a: m.n, info: cap1(m.n), x: m.x, y: m.y - 16 }; }) },
+    voisins: { nom: 'Mers et pays voisins', libre: false, tour: 8, items: VOISINS.map(function (v) { return { k: v.n, n: cap1(v.n), q: 'Touche <b>' + v.n + '</b>.', v: 'Où est ' + v.n + ' ?', a: v.n, info: cap1(v.n) + ' : ' + v.d, x: v.x, y: v.y - 16 }; }) }
   };
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   Object.keys(COUCHES).forEach(function (c) { var o = COUCHES[c]; o.by = {}; o.items.forEach(function (i) { o.by[i.k] = i; }); });
@@ -112,7 +118,7 @@
       if (!k || !C.by[k]) return;
       var it = C.by[k]; nettoyer(); marquer(c, k, 'show'); setTimeout(function () { marquer(c, k, 'show', false); }, 1200);
       if (noms) tousLesNoms(); else etiquette(it, c);
-      say(WG.esc(it.info)); WG.dire(it.info); return;
+      say(WG.esc(it.info)); WG.dire(voix(it.info)); return;
     }
     var q = S.q[S.i]; if (!q) return;
     var juste = k === q.k || (DEP[c] && proche(c, q.k, pt(e), 7));
@@ -136,9 +142,9 @@
     if (S.essais[S.i] === 1) noterErreur(c, q.k);
     WG.non();
     if (k && C.by[k]) { marquer(c, k, 'bad'); setTimeout(function () { marquer(c, k, 'bad', false); }, 700); }
-    var vu = k && C.by[k] ? 'Non, ça c\'est ' + WG.esc(art(C.by[k].n)) + '. ' : 'Non. ';
+    var vu = k && C.by[k] ? 'Non, ça, c\'est ' + WG.esc(C.by[k].a) + '. ' : 'Non. ';
     if (S.controle) {
-      S.fautes.push(C.by[q.k].n + (k && C.by[k] ? ' (tu as touché ' + C.by[k].n + ')' : ''));
+      S.fautes.push(C.by[q.k].n + (k && C.by[k] ? ' (tu as touché ' + C.by[k].a + ')' : ''));
       S.vu = true; marquer(c, q.k, 'show'); say(vu + 'La bonne réponse clignote.');
       S.bloque = true; setTimeout(function () { S.bloque = false; marquer(c, q.k, 'show', false); suivante(); }, 1700); return;
     }
