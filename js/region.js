@@ -80,6 +80,16 @@
   var GRATUIT = 3, JEU = 'region';
 
   var S = { theme: 'tout', mode: 'lecon' };
+  /* Thèmes à cocher (demande Matthieu 08/12 : « cocher plusieurs choses et enlever juste les capitales ») : quiz, contrôle et « Mes erreurs » ne gardent que les thèmes cochés. */
+  var NOMS_T = Object.keys(THEMES);
+  function coches() { var c = WG.store.get('region-themes', NOMS_T).filter(function (t) { return THEMES[t]; }); return c.length ? c : NOMS_T.slice(); }
+  function cleTheme() { var c = coches(); return c.length === NOMS_T.length ? 'tout' : NOMS_T.filter(function (t) { return c.indexOf(t) >= 0; }).join('+'); }
+  function basculer(t) {
+    var c = coches(), i = c.indexOf(t);
+    if (i >= 0) { if (c.length === 1) { say('Garde au moins un thème coché.'); return; } c.splice(i, 1); } else c.push(t);
+    WG.store.set('region-themes', c); WG.track('region-theme-' + (i >= 0 ? 'sans-' : 'avec-') + t);
+    choisirMode(S.mode === 'lecon' ? 'quiz' : S.mode);
+  }
   var premium = WG.droit('geo');
   var sansBalise = function (h) { return h.replace(/<[^>]+>/g, ''); };
   function partiesJouees() { return WG.store.get('parties-region', 0); }
@@ -94,9 +104,9 @@
   function say(h) { $('#q').innerHTML = h; }
   function compteur(t) { $('#compte').textContent = t; }
   function boutons() {
-    document.querySelectorAll('#themes .chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === S.theme && S.mode === 'quiz'); });
+    var c = coches(); document.querySelectorAll('#themes .chip').forEach(function (b) { b.setAttribute('aria-pressed', c.indexOf(b.dataset.t) >= 0); });
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === S.mode); });
-    $('#themes').hidden = S.mode !== 'quiz';
+    $('#themes').hidden = S.mode === 'lecon';
   }
   function lecon() {
     S.mode = 'lecon'; boutons(); compteur(''); $('#fin').hidden = true; $('#zone').hidden = false; $('#redire').hidden = true;
@@ -110,14 +120,19 @@
     $('#fin').hidden = true; $('#zone').hidden = false; $('#redire').hidden = false; boutons();
     S.essais = {}; S.etoiles = 0; S.points = 0; S.fautes = []; S.i = -1; S.controle = S.mode === 'controle';
     if (S.mode === 'quiz') {
-      var src = S.theme === 'tout' ? TOUT : THEMES[S.theme].items;
-      S.q = WG.shuffle(src).slice(0, 10);
+      S.theme = cleTheme(); var c = coches();
+      S.q = WG.shuffle(TOUT.filter(function (it) { return c.indexOf(it.t) >= 0; })).slice(0, 10);
     } else if (S.mode === 'controle') {
-      var tirage = [['dirige', 7], ['role', 6], ['mots', 4], ['capitales', 3]];
+      /* 20 questions réparties entre les thèmes cochés, au prorata des poids (tous cochés : 7, 6, 4, 3). */
+      var poids = { dirige: 7, role: 6, mots: 4, capitales: 3 }, c2 = coches(), tot = 0, pris = 0, dispo = 0;
+      c2.forEach(function (t) { tot += poids[t] || 1; dispo += THEMES[t].items.length; });
+      var nbQ = Math.min(20, dispo);
+      var tirage = c2.map(function (t) { var n = Math.floor(nbQ * (poids[t] || 1) / tot); pris += n; return [t, n]; });
+      for (var j = 0; pris < nbQ; j = (j + 1) % tirage.length) { if (tirage[j][1] < THEMES[tirage[j][0]].items.length) { tirage[j][1]++; pris++; } }
       S.q = WG.shuffle([].concat.apply([], tirage.map(function (t) { return WG.shuffle(THEMES[t[0]].items).slice(0, t[1]); })));
     } else {
       var E = WG.data(JEU).erreurs;
-      S.q = WG.shuffle(Object.keys(E).map(function (k) { return PAR_K[k]; }).filter(Boolean)).slice(0, 15);
+      var c3 = coches(); S.q = WG.shuffle(Object.keys(E).map(function (k) { return PAR_K[k]; }).filter(function (it) { return it && c3.indexOf(it.t) >= 0; })).slice(0, 15);
       if (!S.q.length) { compteur(''); $('#zone').innerHTML = ''; say('Aucune erreur à réviser 🎉 Fais un <b>contrôle</b> pour vérifier que tout est su.'); return; }
     }
     suivante();
@@ -127,7 +142,7 @@
     var it = S.q[S.i];
     if (!it) return fin();
     compteur((S.i + 1) + ' / ' + S.q.length);
-    say((S.mode !== 'quiz' || S.theme === 'tout' ? '<span class="petit">' + THEMES[it.t].nom + ' · </span>' : '') + it.q);
+    say((coches().length > 1 ? '<span class="petit">' + THEMES[it.t].nom + ' · </span>' : '') + it.q);
     S.rep = reponses(it);
     var z = $('#zone'); z.innerHTML = '<div class="qcm">' + S.rep.liste.map(function (r) { return '<button class="btn" type="button">' + WG.esc(r) + '</button>'; }).join('') + '</div><p class="expl" id="expl" hidden></p>';
     z.querySelectorAll('.qcm .btn').forEach(function (b) { b.onclick = function () { choisir(b); }; });
@@ -159,7 +174,7 @@
   function fin() {
     var d = WG.data(JEU), h, corps, f = $('#fin');
     if (S.controle) {
-      var note = S.points; d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save(JEU, d);
+      var note = Math.round(S.points * 20 / S.q.length); d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save(JEU, d);
       WG.track('region-controle-fin');
       h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.profil().nom) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
       if (note >= 15) WG.confettis();
@@ -170,7 +185,7 @@
       var max = S.q.length * 3, cle = S.theme; d.best = d.best || {}; var nouveau = S.etoiles > (d.best[cle] || 0); if (nouveau) d.best[cle] = S.etoiles; WG.save(JEU, d);
       WG.track('region-quiz-fin-' + cle);
       h = S.etoiles === max ? 'Parfait !' : S.etoiles >= max * .7 ? 'Superbe !' : 'Bravo !';
-      corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + (cle === 'tout' ? 'Toutes les questions' : THEMES[cle].nom) + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
+      corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + (cle === 'tout' ? 'Toutes les questions' : cle.split('+').map(function (t) { return THEMES[t].nom; }).join(' + ')) + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
       if (S.etoiles >= max * .7) WG.confettis();
     }
     WG.gagne(); $('#zone').innerHTML = ''; $('#zone').hidden = true; say(''); compteur(''); $('#redire').hidden = true;
@@ -198,12 +213,12 @@
     if (m === 'quiz' && !premium && partiesJouees() >= GRATUIT) { WG.track('region-gratuit-fini'); return WG.offre('geo', 'Tes 3 parties gratuites sont jouées : continue avec la version complète'); }
     S.mode = m; partie();
   }
-  function choisirTheme(t) { S.theme = t; choisirMode('quiz'); }
 
   function init() {
     var tc = $('#themes');
-    [['tout', 'Tout mélangé']].concat(Object.keys(THEMES).map(function (t) { return [t, THEMES[t].nom]; })).forEach(function (t) {
-      var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.dataset.t = t[0]; b.textContent = t[1]; b.onclick = function () { choisirTheme(t[0]); }; tc.appendChild(b);
+    tc.insertAdjacentHTML('beforeend', '<span class="petit" style="flex:none;align-self:center">Thèmes :</span>');
+    NOMS_T.forEach(function (t) {
+      var b = document.createElement('button'); b.className = 'chip coche'; b.type = 'button'; b.dataset.t = t; b.textContent = THEMES[t].nom; b.onclick = function () { basculer(t); }; tc.appendChild(b);
     });
     document.querySelectorAll('#modes button').forEach(function (b) { if (!premium && (b.dataset.m === 'controle' || b.dataset.m === 'erreurs')) b.insertAdjacentHTML('beforeend', '<span class="lock">🔒</span>'); b.onclick = function () { choisirMode(b.dataset.m); }; });
     $('#redire').onclick = function () { var it = S.q && S.q[S.i]; if (it && S.mode !== 'lecon') WG.dire(it.v || sansBalise(it.q)); };
@@ -213,7 +228,7 @@
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
     majEtoiles();
     var h = location.hash.slice(1);
-    if (h === 'quiz' || THEMES[h]) { if (THEMES[h]) S.theme = h; choisirMode('quiz'); } else lecon();
+    if (h === 'quiz' || THEMES[h]) { if (THEMES[h]) WG.store.set('region-themes', [h]); choisirMode('quiz'); } else lecon();
     WG.initAchat('geo');
   }
   window.__region = { themes: THEMES, etat: function () { return S; } }; // pour les tests automatiques
