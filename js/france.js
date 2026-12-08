@@ -155,21 +155,43 @@
   /* ---------- parties ---------- */
   function say(h) { $('#q').innerHTML = h; }
   function libre(couche, mode) { return premium || (mode === 'decouvrir') || (mode === 'quiz' && COUCHES[couche].libre); }
+  /* Cartes à cocher (demande de Matthieu 08/12 : « cocher plusieurs choses, enlever juste les capitales ») :
+     en Quiz, Contrôle et Mes erreurs, on coche une ou plusieurs cartes (retenu sur l'appareil) ; Découvrir montre une carte à la fois. */
+  var NOMS_C = Object.keys(COUCHES);
+  function coches() {
+    var c = (WG.store.get('france-couches', null) || (S.mode === 'controle' || S.mode === 'erreurs' ? NOMS_C : [S.couche])).filter(function (x) { return COUCHES[x] && (premium || COUCHES[x].libre); });
+    return c.length ? NOMS_C.filter(function (x) { return c.indexOf(x) >= 0; }) : [premium ? S.couche : 'fleuves'];
+  }
+  function basculer(c) {
+    var l = coches(), i = l.indexOf(c);
+    if (i >= 0) { if (l.length === 1) { say('Garde au moins une carte cochée.'); return; } l.splice(i, 1); } else l.push(c);
+    WG.store.set('france-couches', l); WG.track('carte-couche-' + (i >= 0 ? 'sans-' : 'avec-') + c);
+    partie();
+  }
+  /* n questions réparties entre les cartes cochées, au prorata des poids */
+  function repartir(l, n, poids) {
+    var tot = 0, dispo = 0, pris = 0; l.forEach(function (c) { tot += poids[c] || 3; dispo += COUCHES[c].items.length; });
+    n = Math.min(n, dispo);
+    var t = l.map(function (c) { var k = Math.min(COUCHES[c].items.length, Math.floor(n * (poids[c] || 3) / tot)); pris += k; return [c, k]; });
+    for (var j = 0, garde = 0; pris < n && garde < 500; j = (j + 1) % t.length, garde++) if (t[j][1] < COUCHES[t[j][0]].items.length) { t[j][1]++; pris++; }
+    return WG.shuffle([].concat.apply([], t.map(function (x) { return WG.shuffle(COUCHES[x[0]].items).slice(0, x[1]).map(function (it) { return { c: x[0], k: it.k }; }); })));
+  }
   function partie() {
     nettoyer(); $('#fin').hidden = true; S.bloque = false;
-    var c = S.couche, C = COUCHES[c];
-    document.querySelectorAll('#couches .chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.c === c && S.mode !== 'controle' && S.mode !== 'erreurs'); });
+    var c = S.couche, C = COUCHES[c], multi = S.mode !== 'decouvrir', l = coches();
+    document.querySelectorAll('#couches .chip').forEach(function (b) { b.setAttribute('aria-pressed', multi ? l.indexOf(b.dataset.c) >= 0 : b.dataset.c === c); });
+    $('#couches').classList.toggle('multi', multi); $('#couches-aide').hidden = !multi;
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === S.mode); });
     $('#noms').hidden = S.mode !== 'decouvrir';
     S.controle = S.mode === 'controle'; S.essais = {}; S.etoiles = 0; S.points = 0; S.fautes = []; S.i = -1;
     if (S.mode === 'decouvrir') { afficherCouche(c); tousLesNoms(); compteur(''); say('Touche la carte pour découvrir les noms. Le bouton <b>Noms</b> les montre tous.'); return; }
-    if (S.mode === 'quiz') S.q = WG.shuffle(C.items).slice(0, C.tour).map(function (it) { return { c: c, k: it.k }; });
+    if (S.mode === 'quiz') S.q = l.length === 1 ? WG.shuffle(COUCHES[l[0]].items).slice(0, COUCHES[l[0]].tour).map(function (it) { return { c: l[0], k: it.k }; }) : repartir(l, 20, {});
     else if (S.mode === 'controle') {
-      var tirage = [['regions', 3], ['capitales', 3], ['departements', 3], ['numeros', 2], ['prefectures', 2], ['fleuves', 3], ['montagnes', 4]];
-      S.q = WG.shuffle([].concat.apply([], tirage.map(function (t) { return WG.shuffle(COUCHES[t[0]].items).slice(0, t[1]).map(function (it) { return { c: t[0], k: it.k }; }); })));
+      /* 20 questions sur les cartes cochées (toutes cochées : 3 régions, 3 capitales, 3 départements, 2 numéros, 2 préfectures, 3 fleuves, 4 montagnes…) */
+      S.q = repartir(l, 20, { regions: 3, capitales: 3, departements: 3, numeros: 2, prefectures: 2, fleuves: 3, montagnes: 4, voisins: 3 });
     } else {
       var E = WG.data('france').erreurs;
-      S.q = WG.shuffle(Object.keys(E).map(function (x) { var p = x.split('|'); return { c: p[0], k: p[1] }; }).filter(function (q) { return COUCHES[q.c] && COUCHES[q.c].by[q.k]; })).slice(0, 15);
+      S.q = WG.shuffle(Object.keys(E).map(function (x) { var p = x.split('|'); return { c: p[0], k: p[1] }; }).filter(function (q) { return COUCHES[q.c] && COUCHES[q.c].by[q.k] && l.indexOf(q.c) >= 0; })).slice(0, 15);
       if (!S.q.length) { afficherCouche(c); compteur(''); say('Aucune erreur à réviser 🎉 Fais un <b>contrôle</b> pour vérifier que tout est su.'); return; }
     }
     suivante();
@@ -182,24 +204,24 @@
     if (q.c !== S.couche || S.i === 0) { S.couche = q.c; afficherCouche(q.c); nettoyer(); if (S.mode === 'quiz') marquerFaits(); }
     var it = COUCHES[q.c].by[q.k];
     compteur((S.i + 1) + ' / ' + S.q.length);
-    say((S.controle || S.mode === 'erreurs' ? '<span class="petit">' + COUCHES[q.c].nom + ' · </span>' : '') + it.q);
+    say((coches().length > 1 ? '<span class="petit">' + COUCHES[q.c].nom + ' · </span>' : '') + it.q);
     WG.dire(it.v);
   }
   function marquerFaits() { for (var j = 0; j < S.i; j++) marquer(S.q[j].c, S.q[j].k, 'done'); }
   function fin() {
     var d = WG.data('france'), h, corps, f = $('#fin');
     if (S.controle) {
-      var note = S.points; d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save('france', d);
+      var note = Math.round(S.points * 20 / S.q.length); d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save('france', d);
       WG.track('controle-fin');
       h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.profil().nom) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
       if (note >= 15) WG.confettis();
     } else if (S.mode === 'erreurs') {
       h = 'Révision finie !'; corps = '<p>Il reste ' + Object.keys(WG.data('france').erreurs).length + ' erreur(s) à revoir. Une erreur disparaît quand tu la trouves du premier coup.</p>';
     } else {
-      var max = S.q.length * 3, cle = S.couche; d.best = d.best || {}; var nouveau = S.etoiles > (d.best[cle] || 0); if (nouveau) d.best[cle] = S.etoiles; WG.save('france', d);
+      var lc = coches(), max = S.q.length * 3, cle = lc.length === 1 ? lc[0] : lc.join('+'); d.best = d.best || {}; var nouveau = S.etoiles > (d.best[cle] || 0); if (nouveau) d.best[cle] = S.etoiles; WG.save('france', d);
       WG.track('quiz-fin-' + cle);
       h = S.etoiles === max ? 'Parfait !' : S.etoiles >= max * .7 ? 'Superbe !' : 'Bravo !';
-      corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + COUCHES[cle].nom + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
+      corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + lc.map(function (x) { return COUCHES[x].nom; }).join(' + ') + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
       if (S.etoiles >= max * .7) WG.confettis();
     }
     WG.gagne();
@@ -219,14 +241,18 @@
 
   /* ---------- choix ---------- */
   function choisirCouche(c) {
-    if (S.mode === 'controle' || S.mode === 'erreurs') S.mode = 'quiz';
+    if (S.mode !== 'decouvrir') {
+      if (!premium && !COUCHES[c].libre) return WG.offre('geo', 'Le quiz « ' + COUCHES[c].nom + ' » fait partie de la version complète');
+      return basculer(c);
+    }
     S.couche = c;
     if (!libre(c, S.mode)) { S.mode = 'decouvrir'; WG.offre('geo', 'Le quiz « ' + COUCHES[c].nom + ' » fait partie de la version complète'); }
     partie();
   }
   function choisirMode(m) {
     if ((m === 'controle' || m === 'erreurs') && !premium) return WG.offre('geo', m === 'controle' ? 'Le contrôle sur carte muette, noté sur 20' : 'La révision de tes erreurs');
-    if (m === 'quiz' && !libre(S.couche, 'quiz')) { WG.offre('geo', 'Le quiz « ' + COUCHES[S.couche].nom + ' » fait partie de la version complète'); return; }
+    if (m === 'quiz' && S.mode === 'decouvrir' && coches().indexOf(S.couche) < 0 && libre(S.couche, 'quiz')) WG.store.set('france-couches', [S.couche]);
+    if (m === 'quiz' && !coches().some(function (x) { return libre(x, 'quiz'); })) { WG.offre('geo', 'Le quiz « ' + COUCHES[S.couche].nom + ' » fait partie de la version complète'); return; }
     S.mode = m; partie();
   }
 
@@ -242,7 +268,7 @@
     document.querySelectorAll('[data-offre]').forEach(function (b) { b.onclick = function () { WG.offre('geo'); }; });
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
     if (premium) { S.couche = 'regions'; }
-    var h = location.hash.slice(1); if (COUCHES[h]) { S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; }
+    var h = location.hash.slice(1); if (COUCHES[h]) { S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; else WG.store.set('france-couches', [h]); }
     majEtoiles(); partie(); WG.initAchat('geo');
   }
   window.__carte = { etat: function () { return S; }, couches: COUCHES, elements: elements }; // pour les tests automatiques
