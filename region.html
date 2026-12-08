@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La région, le conseil régional et le préfet : jeu CM1-CM2</title>
+<meta name="description" content="Jeu pour réviser la leçon sur la région : conseil régional, président de région, préfet de région, commune, département. Qui fait quoi ? Leçon lue à voix haute, quiz, contrôle noté sur 20.">
+<link rel="canonical" href="https://geographie.wagramconseil.fr/region.html">
+<meta property="og:title" content="La région : qui fait quoi ? Le jeu">
+<meta property="og:description" content="Conseil régional, préfet de région, commune et département : la leçon en jeu, pour le CM1 et le CM2.">
+<meta property="og:url" content="https://geographie.wagramconseil.fr/region.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://geographie.wagramconseil.fr/og-france.jpg">
+<meta name="theme-color" content="#bfe3f7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"La région : qui fait quoi ?","url":"https://geographie.wagramconseil.fr/region.html","applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","inLanguage":"fr","educationalLevel":"CM1, CM2"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Quel est le rôle du conseil régional ?","acceptedAnswer":{"@type":"Answer","text":"Le conseil régional dirige la région. Ses conseillers sont élus par les électeurs de la région pour 6 ans et élisent le président du conseil régional. Il vote le budget et s'occupe des lycées, des trains régionaux (TER), de la formation et de l'aide aux entreprises."}},
+{"@type":"Question","name":"Quel est le rôle du préfet de région ?","acceptedAnswer":{"@type":"Answer","text":"Le préfet de région représente l'État dans la région. Il est nommé par le président de la République, il n'est pas élu. Il veille au respect des lois et à la sécurité, et vérifie que les décisions des collectivités respectent la loi."}},
+{"@type":"Question","name":"Quelle est la différence entre le préfet et le président de région ?","acceptedAnswer":{"@type":"Answer","text":"Le président du conseil régional est un élu : il dirige la région. Le préfet de région est nommé par l'État : il représente l'État dans la région."}}
+]}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Géographie">
+<script src="/ecran-accueil.js" defer></script>
+<style>
+.zone,#lecon{margin-top:6px}
+#choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){#choix{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:18px;min-height:58px;padding:10px 14px;font-size:18px;font-weight:600;cursor:pointer;text-align:center;line-height:1.2;box-shadow:0 4px 0 var(--line)}
+.opt:hover{border-color:var(--strong)}
+.opt.juste{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.faux{background:var(--no);border-color:var(--no);color:#fff;opacity:.8}
+.opt.montre{background:var(--hint);border-color:var(--hint);color:#23264a;animation:clig .5s ease-in-out 4 alternate}
+.expl{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--hint) 18%,var(--card));border:2px solid var(--line);font-size:17px}
+.expl.bon{background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+#suite{display:flex;margin:12px auto 0}
+.lc{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 10px;font-size:17px;cursor:pointer;line-height:1.45}
+.lc b{display:block;font-size:19px;margin-bottom:4px}
+.lc span{color:var(--ink)}
+.res{position:relative;min-height:10px}
+.res .end{position:static;background:none;padding:6px 0}
+#compte:empty{display:none}
+@media (max-width:560px){.ask{flex-wrap:wrap;gap:6px 10px}.ask p{flex-basis:100%}}
+.lock{margin-left:4px;font-size:.8em}
+</style>
+</head>
+<body>
+<nav class="wg-jeux" aria-label="Nos jeux pour réviser"><a href="https://jeux.wagramconseil.fr/nos-jeux.html" data-wg="tous" onclick="window.track&&track('barre-jeux-tous')">🏠 Tous<span class="wg-l"> nos jeux</span></a><a href="https://jeux.wagramconseil.fr/" data-wg="tables" onclick="window.track&&track('barre-jeux-tables')">✖️ Tables</a><a href="https://dictee.wagramconseil.fr/" data-wg="dictee" onclick="window.track&&track('barre-jeux-dictee')">✏️ Dictée</a><a href="https://maths.wagramconseil.fr/" data-wg="maths" onclick="window.track&&track('barre-jeux-maths')">🔢 Maths</a><a href="https://francais.wagramconseil.fr/" data-wg="francais" onclick="window.track&&track('barre-jeux-francais')">📖 Français</a><a href="https://anglais.wagramconseil.fr/" data-wg="anglais" onclick="window.track&&track('barre-jeux-anglais')">🇬🇧 Anglais</a><a href="https://sciences.wagramconseil.fr/" data-wg="sciences" onclick="window.track&&track('barre-jeux-sciences')">🔬 Sciences</a><a href="https://geographie.wagramconseil.fr/" aria-current="page" data-wg="geo" onclick="window.track&&track('barre-jeux-geo')">🗺️ Géo<span class="wg-l">graphie</span></a><a href="https://histoire.wagramconseil.fr/" data-wg="histoire" onclick="window.track&&track('barre-jeux-histoire')">📜 Histoire</a></nav><style>.wg-jeux{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:max(8px,env(safe-area-inset-top,0px)) 10px 4px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}.wg-jeux::-webkit-scrollbar{display:none}.wg-jeux b{flex:0 0 auto;align-self:center;font-weight:600;opacity:.7;margin-right:2px}.wg-jeux a{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:rgba(127,127,127,.14);color:inherit;text-decoration:none;white-space:nowrap}.wg-jeux a:hover{background:rgba(127,127,127,.24)}.wg-jeux a[aria-current]{background:rgba(127,127,127,.34)}@media (max-width:420px){.wg-jeux{justify-content:flex-start;gap:4px;padding-left:8px;padding-right:8px;font-size:13px;letter-spacing:-.1px}.wg-jeux a{padding:6px 8px}.wg-jeux b,.wg-jeux .wg-l{display:none}}@media (max-width:1000px){.wg-jeux{justify-content:flex-start}}</style>
+<main class="game">
+<header>
+  <h1>La région : qui fait quoi ?</h1>
+  <div class="top">
+    <span class="pill" aria-live="polite"><b>★</b> <span id="etoiles">0</span></span>
+    <button class="pill" type="button" id="profil">👤 Moi</button>
+    <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
+  </div>
+</header>
+<div class="seg" id="modes" role="group" aria-label="Mode de jeu">
+  <button type="button" data-m="lecon">Leçon</button>
+  <button type="button" data-m="quiz">Quiz</button>
+  <button type="button" data-m="controle">Contrôle</button>
+  <button type="button" data-m="erreurs">Mes erreurs</button>
+</div>
+<div class="ask"><p id="q" aria-live="polite"></p><span class="pill" id="compte"></span><button class="ico reecouter" type="button" id="redire" aria-label="Réécouter la question" title="Réécouter"><span aria-hidden="true">🔊</span> Réécouter</button></div>
+<div id="lecon" hidden></div>
+<div class="zone" id="zone" hidden>
+  <div id="choix" role="group" aria-label="Réponses"></div>
+  <p class="expl" id="expl" aria-live="polite" hidden></p>
+  <button class="btn main" type="button" id="suite" hidden>Suivant ➜</button>
+</div>
+<div class="res"><div class="end" id="fin" hidden></div></div>
+<p class="si-gratuit" style="text-align:center;margin:14px 0 0"><button class="btn" type="button" data-offre>🔓 Voir la version complète</button></p>
+</main>
+
+<section class="info">
+<h2>La leçon sur la région, en jeu</h2>
+<p>Au CM1 et au CM2, on apprend comment la France est organisée : la commune, le département, la région, et qui décide quoi. Ce jeu fait réviser la leçon : le <b>conseil régional</b> (élu), son <b>président</b>, le <b>préfet de région</b> (nommé, il représente l'État), et ce que font la commune, le département, la région et l'État.</p>
+<ul>
+<li><b>Leçon</b> : cinq cartes à écouter, à relire avant le quiz.</li>
+<li><b>Quiz</b> : 10 questions, la voix lit la question, la bonne réponse est validée dès qu'on la touche et l'explication s'affiche.</li>
+<li><b>Contrôle</b> : 20 questions notées sur 20, comme une évaluation en classe.</li>
+<li><b>Mes erreurs</b> : on revoit ce qui n'est pas encore su.</li>
+</ul>
+<details class="plus" style="margin-top:20px">
+  <summary style="cursor:pointer;font-weight:700;text-align:center">Aller plus loin : élu ou nommé ?</summary>
+  <p style="margin:10px 0 0"><b>Les élus.</b> Les électeurs élisent les conseillers municipaux (commune), les conseillers départementaux (département) et les conseillers régionaux (région), au suffrage universel direct. Ces élus choisissent ensuite le maire, le président du conseil départemental et le président du conseil régional.</p>
+  <p style="margin:10px 0 0"><b>Les représentants de l'État.</b> Le préfet de région et les préfets de département ne sont pas élus : ils sont nommés par le président de la République. Ils veillent au respect des lois et à la sécurité, et vérifient que les décisions des collectivités respectent la loi.</p>
+  <p style="margin:10px 0 0"><b>Dans le programme.</b> Le découpage administratif de la France (communes, départements, 18 régions et leur capitale) est au programme de géographie du cycle 3 ; le vote et le suffrage direct sont étudiés en enseignement moral et civique.</p>
+</details>
+<h2>Gratuit et version complète</h2>
+<p>Gratuit : la leçon et 3 parties de quiz. La version complète de la géographie (la même que pour la <a href="france.html">carte de France</a>) débloque le quiz sans limite, le contrôle noté sur 20 et Mes erreurs.</p>
+<div class="links">
+<a href="france.html"><b>La carte de France</b><span>Régions, capitales, départements et préfectures sur la carte muette.</span></a>
+<a href="./"><b>Le puzzle des 13 régions</b><span>Gratuit : glisse chaque région à sa place.</span></a>
+<a href="https://histoire.wagramconseil.fr/"><b>La frise d'histoire</b><span>Les dates du CM1 et du CM2 à placer sur la frise.</span></a>
+</div>
+</section>
+<footer>Édité par <a href="https://wagramconseil.fr/">Wagram Conseil</a> · <a href="legal.html">Mentions légales, conditions de vente et confidentialité</a></footer>
+<script src="js/commun.js"></script>
+<script src="js/serie.js"></script>
+<script src="js/region.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>
