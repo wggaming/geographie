@@ -12,6 +12,7 @@ Site statique (GitHub Pages) servi sur https://geographie.wagramconseil.fr/ : un
 ## Jeux complets (payants)
 
 - `france.html` + `js/france.js` : la carte de France complète (régions avec l'outre-mer, capitales, départements, numéros, préfectures, fleuves, montagnes, mers et pays voisins (points placés dans `js/france.js`, même projection que `outils/carte.py`) ; Découvrir, Quiz, Contrôle /20, Mes erreurs). Gratuit : Découvrir, quiz fleuves et montagnes.
+- `region.html` + `js/region.js` (08/12/2026) : « Qui dirige la région ? », quiz QCM sur la leçon (conseil régional, préfet de région, commune / département / région / État, capitales régionales). Leçon gratuite, 3 parties de quiz gratuites par appareil (`wg-parties-region`), contrôle /20 et Mes erreurs avec le droit `geo` (GE- ou PA-). Test : `python3 -m http.server 8080` puis `node test/region.mjs` (relecture des textes + partie à 390 px).
 - La frise d'histoire a déménagé sur histoire.wagramconseil.fr (dépôt wggaming/histoire) ; `frise.html` ne fait plus que rediriger.
 - `js/commun.js` (identique dans wggaming/histoire) : code d'accès, offre et achat, profils (4 enfants), voix et sons. Prix affichés en tête de fichier. `jeux.css` : styles communs.
 - `js/france-data.js` est généré par `outils/carte.py` (contours IGN via france-geojson, chefs-lieux Etalab `@etalab/decoupage-administratif`, fleuves Natural Earth).

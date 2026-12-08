@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qui dirige la région ? Préfet de région et conseil régional en jeu (CM1, CM2)</title>
+<meta name="description" content="Un quiz pour apprendre la leçon sur la région : conseil régional et président, préfet de région, commune, département et région, qui fait quoi (lycées, collèges, écoles, TER), les 18 capitales régionales. CM1 et CM2.">
+<link rel="canonical" href="https://geographie.wagramconseil.fr/region.html">
+<meta property="og:title" content="Qui dirige la région ? La leçon en jeu">
+<meta property="og:description" content="Préfet de région, conseil régional, commune, département : l'enfant répond, le jeu corrige et explique.">
+<meta property="og:url" content="https://geographie.wagramconseil.fr/region.html">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#bfe3f7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Qui dirige la région ?","url":"https://geographie.wagramconseil.fr/region.html","applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","inLanguage":"fr","educationalLevel":"CM1, CM2","offers":[{"@type":"Offer","name":"Leçon et 3 quiz","price":"0","priceCurrency":"EUR"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Quel est le rôle du préfet de région ?","acceptedAnswer":{"@type":"Answer","text":"Le préfet de région représente l'État dans la région. Il n'est pas élu : il est nommé par le président de la République en Conseil des ministres. Il veille au respect des lois et contrôle les décisions des collectivités. Il est aussi préfet du département où se trouve la capitale régionale."}},
+{"@type":"Question","name":"Qui dirige la région ?","acceptedAnswer":{"@type":"Answer","text":"Le conseil régional, élu pour 6 ans par les habitants de la région, et son président, élu par les conseillers régionaux. Il se réunit à l'hôtel de région et vote le budget de la région."}},
+{"@type":"Question","name":"De quoi s'occupe la région ?","acceptedAnswer":{"@type":"Answer","text":"Des lycées, des trains régionaux (TER), de l'aide aux entreprises et de la formation professionnelle. Les collèges et l'aide aux personnes relèvent du département, les écoles de la commune."}}
+]}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+<meta property="og:image" content="https://geographie.wagramconseil.fr/og-france.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Géographie">
+<script src="/ecran-accueil.js" defer></script>
+<style>
+.panneau{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
+.panneau .qcm{grid-template-columns:1fr 1fr}
+.panneau .qcm .btn{font-size:17px;line-height:1.25;padding:10px;white-space:normal}
+@media (max-width:520px){.panneau .qcm{grid-template-columns:1fr}.panneau .qcm .btn{min-height:52px}}
+.expl{margin:10px 0 0;font-size:17px;line-height:1.45}
+.expl .btn{display:block;margin:10px auto 0}
+.lecon h2{margin:.2em 0 .4em;font-size:20px}
+.lecon p,.lecon li{font-size:16.5px;line-height:1.45;margin:.35em 0}
+.lecon ul{padding-left:1.2em;margin:.3em 0}
+.lecon .schema{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.lecon .schema div{border:2px solid var(--line);border-radius:16px;padding:10px}
+.lecon .schema .t{display:block;font-size:17px}
+#compte:empty{display:none}
+@media (max-width:520px){.lecon .schema{grid-template-columns:1fr}}
+.lecon .go{text-align:center;margin-top:12px}
+.game .board{background:none;border:0;overflow:visible;border-radius:0}
+#fin{position:static;background:none;padding:0}
+#fin .card{margin:0 auto}
+</style>
+</head>
+<body>
+<!-- Barre commune des jeux Wagram Conseil (même code sur jeux, dictee, geographie) -->
+<nav class="wg-jeux" aria-label="Nos jeux pour réviser"><a href="https://jeux.wagramconseil.fr/nos-jeux.html" data-wg="tous" onclick="window.track&&track('barre-jeux-tous')">🏠 Tous<span class="wg-l"> nos jeux</span></a><a href="https://jeux.wagramconseil.fr/" data-wg="tables" onclick="window.track&&track('barre-jeux-tables')">✖️ Tables</a><a href="https://dictee.wagramconseil.fr/" data-wg="dictee" onclick="window.track&&track('barre-jeux-dictee')">✏️ Dictée</a><a href="https://maths.wagramconseil.fr/" data-wg="maths" onclick="window.track&&track('barre-jeux-maths')">🔢 Maths</a><a href="https://francais.wagramconseil.fr/" data-wg="francais" onclick="window.track&&track('barre-jeux-francais')">📖 Français</a><a href="https://anglais.wagramconseil.fr/" data-wg="anglais" onclick="window.track&&track('barre-jeux-anglais')">🇬🇧 Anglais</a><a href="https://sciences.wagramconseil.fr/" data-wg="sciences" onclick="window.track&&track('barre-jeux-sciences')">🔬 Sciences</a><a href="https://geographie.wagramconseil.fr/" aria-current="page" data-wg="geo" onclick="window.track&&track('barre-jeux-geo')">🗺️ Géo<span class="wg-l">graphie</span></a><a href="https://histoire.wagramconseil.fr/" data-wg="histoire" onclick="window.track&&track('barre-jeux-histoire')">📜 Histoire</a></nav><style>.wg-jeux{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:max(8px,env(safe-area-inset-top,0px)) 10px 4px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}.wg-jeux::-webkit-scrollbar{display:none}.wg-jeux b{flex:0 0 auto;align-self:center;font-weight:600;opacity:.7;margin-right:2px}.wg-jeux a{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:rgba(127,127,127,.14);color:inherit;text-decoration:none;white-space:nowrap}.wg-jeux a:hover{background:rgba(127,127,127,.24)}.wg-jeux a[aria-current]{background:rgba(127,127,127,.34)}@media (max-width:420px){.wg-jeux{justify-content:flex-start;gap:4px;padding-left:8px;padding-right:8px;font-size:13px;letter-spacing:-.1px}.wg-jeux a{padding:6px 8px}.wg-jeux b,.wg-jeux .wg-l{display:none}}@media (max-width:1000px){.wg-jeux{justify-content:flex-start}}</style>
+<main class="game">
+<header>
+  <h1>Qui dirige la région ?</h1>
+  <div class="top">
+    <span class="pill" aria-live="polite"><b>★</b> <span id="etoiles">0</span></span>
+    <button class="pill" type="button" id="profil">👤 Moi</button>
+    <button class="ico" type="button" id="son" aria-label="Son et voix" title="Son et voix">🔊</button>
+  </div>
+</header>
+<div class="seg" id="modes" role="group" aria-label="Mode de jeu">
+  <button type="button" data-m="lecon">La leçon</button>
+  <button type="button" data-m="quiz">Quiz</button>
+  <button type="button" data-m="controle">Contrôle</button>
+  <button type="button" data-m="erreurs">Mes erreurs</button>
+</div>
+<div class="chips" id="themes" role="group" aria-label="Thème du quiz" hidden></div>
+<div class="ask"><p id="q" aria-live="polite"></p><span class="pill" id="compte"></span><button class="ico reecouter" type="button" id="redire" aria-label="Réécouter la question" title="Réécouter la question">🔊 Réécouter</button></div>
+<div class="board">
+  <div class="panneau" id="zone"></div>
+  <div class="end" id="fin" hidden></div>
+</div>
+<p class="si-gratuit" style="text-align:center;margin:14px 0 0"><button class="btn" type="button" data-offre>🔓 Voir la version complète</button></p>
+</main>
+
+<template id="tpl-lecon"><div class="lecon">
+<h2>La France est découpée en trois étages</h2>
+<p>La <b>commune</b> fait partie d'un <b>département</b>, qui fait partie d'une <b>région</b>. La France compte près de 35 000 communes, 101 départements et 18 régions (13 en métropole, 5 en outre-mer). Ce sont des <b>collectivités territoriales</b> : chacune a ses élus.</p>
+<div class="schema">
+<div><b class="t">🏛️ Le conseil régional</b>Élu pour 6 ans par les habitants de la région. Les conseillers régionaux élisent leur <b>président</b>. Ils se réunissent à l'<b>hôtel de région</b> et votent le <b>budget</b> de la région.</div>
+<div><b class="t">🇫🇷 Le préfet de région</b>Il n'est <b>pas élu</b> : il est <b>nommé</b> par le président de la République. Il <b>représente l'État</b>, veille au respect des lois et travaille à la <b>préfecture de région</b>, dans la capitale régionale.</div>
+</div>
+<p><b>Qui fait quoi ?</b></p>
+<ul>
+<li><b>La région</b> : les lycées, les trains régionaux (TER), l'aide aux entreprises, la formation des adultes.</li>
+<li><b>Le département</b> : les collèges, l'aide aux personnes âgées, handicapées ou en difficulté, les routes départementales.</li>
+<li><b>La commune</b> (le maire et le conseil municipal) : les écoles, la bibliothèque, les naissances et les mariages à la mairie.</li>
+<li><b>L'État</b> : les lois, l'armée, la police nationale, les professeurs.</li>
+</ul>
+<div class="go"><button class="btn main go-quiz" type="button">Je joue au quiz ▶</button></div>
+</div></template>
+
+<section class="info">
+<h2>La leçon sur la région, en jeu</h2>
+<p>Au CM1, on découvre les lieux où l'on habite : la commune, le département, la région. Au CM2, on étudie l'organisation du territoire français et son découpage administratif. Ce jeu fait réviser cette leçon : qui dirige la région, la différence entre le <b>conseil régional</b> (des élus) et le <b>préfet de région</b> (nommé par l'État), qui s'occupe des écoles, des collèges et des lycées, et les 18 capitales régionales.</p>
+<ul>
+<li><b>Qui dirige ?</b> Conseil régional, président, préfet de région, maire, conseil départemental : qui est élu, qui est nommé, où ils travaillent.</li>
+<li><b>Qui fait quoi ?</b> Commune, département, région ou État : à chacun ses missions.</li>
+<li><b>Les mots</b> : collectivité territoriale, capitale régionale, régional, municipal…</li>
+<li><b>Les capitales</b> : dans quelle ville se trouve la préfecture de chaque région.</li>
+</ul>
+<p>Le jeu lit chaque question à voix haute. On touche la réponse : le jeu corrige tout de suite et explique pourquoi.</p>
+<h2>Gratuit et version complète</h2>
+<p>Gratuit : la leçon et 3 parties de quiz. La version complète de la <a href="france.html">carte de France</a> (ou le Pass famille) débloque les quiz sans limite, le <b>contrôle noté sur 20</b>, <b>Mes erreurs</b> et un profil par enfant.</p>
+<p>Sources : Constitution (articles 13 et 72), décret n° 2004-374 relatif aux pouvoirs des préfets, code électoral ; programmes de géographie du cycle 3.</p>
+<div class="links">
+<a href="france.html"><b>🗺️ La carte de France complète</b><span>Régions, capitales, départements, préfectures, fleuves et montagnes.</span></a>
+<a href="./"><b>Le puzzle des 13 régions</b><span>Gratuit : glisse chaque région à sa place.</span></a>
+<a href="https://histoire.wagramconseil.fr/"><b>La frise d'histoire</b><span>Les dates du CM1 et du CM2 à placer sur la frise.</span></a>
+</div>
+</section>
+<footer>Édité par <a href="https://wagramconseil.fr/">Wagram Conseil</a> · <a href="legal.html">Mentions légales, conditions de vente et confidentialité</a></footer>
+<script src="js/commun.js"></script>
+<script src="js/serie.js"></script>
+<script src="js/region.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>
