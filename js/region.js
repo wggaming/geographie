@@ -118,6 +118,7 @@
   /* ---------- parties ---------- */
   function partie() {
     $('#fin').hidden = true; $('#zone').hidden = false; $('#redire').hidden = false; boutons();
+    if (window.WGA) WGA.depart();
     S.essais = {}; S.etoiles = 0; S.points = 0; S.fautes = []; S.i = -1; S.controle = S.mode === 'controle';
     if (S.mode === 'quiz') {
       S.theme = cleTheme(); var c = coches();
@@ -172,11 +173,11 @@
     p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function fin() {
-    var d = WG.data(JEU), h, corps, f = $('#fin');
+    var d = WG.data(JEU), h, corps, f = $('#fin'), album = '';
     if (S.controle) {
       var note = Math.round(S.points * 20 / S.q.length); d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save(JEU, d);
       WG.track('region-controle-fin');
-      h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.profil().nom) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
+      h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.nomProfil()) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
       if (note >= 15) WG.confettis();
     } else if (S.mode === 'erreurs') {
       h = 'Révision finie !'; corps = '<p>Il reste ' + Object.keys(WG.data(JEU).erreurs).length + ' erreur(s) à revoir. Une erreur disparaît quand tu la trouves du premier coup.</p>';
@@ -187,24 +188,30 @@
       h = S.etoiles === max ? 'Parfait !' : S.etoiles >= max * .7 ? 'Superbe !' : 'Bravo !';
       corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + (cle === 'tout' ? 'Toutes les questions' : cle.split('+').map(function (t) { return THEMES[t].nom; }).join(' + ')) + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
       if (S.etoiles >= max * .7) WG.confettis();
+      if (window.WGA) album = WGA.fin(cle, S.etoiles, max, S.q.length); /* autocollant et badge éclair : un seul thème à la fois */
     }
     WG.gagne(); $('#zone').innerHTML = ''; $('#zone').hidden = true; say(''); compteur(''); $('#redire').hidden = true;
     var reste = premium ? 99 : GRATUIT - partiesJouees();
-    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + '<div id="wg-serie"></div><div class="go">' +
+    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + album + '<div id="wg-serie"></div><div class="go">' +
       (reste > 0 || S.mode !== 'quiz' ? '<button class="btn main" type="button" id="encore">Rejouer</button>' : '') +
       (S.mode !== 'controle' ? '<button class="btn" type="button" id="vers-ctrl">Contrôle noté</button>' : '<button class="btn" type="button" id="vers-err">Mes erreurs</button>') + '</div>' +
       (!premium && S.mode === 'quiz' ? '<p class="petit" style="margin-top:10px">' + (reste > 0 ? 'Encore ' + reste + ' partie' + (reste > 1 ? 's' : '') + ' gratuite' + (reste > 1 ? 's' : '') + '.' : 'Les parties gratuites sont finies.') + ' <a href="#" id="fin-offre">Voir la version complète</a></p>' : '') + '</div>';
     f.hidden = false;
     var e = $('#encore'); if (e) e.onclick = function () { choisirMode(S.mode); };
     var fo = $('#fin-offre'); if (fo) fo.onclick = function (ev) { ev.preventDefault(); WG.track('region-fin-vers-offre'); WG.offre('geo', 'Bravo ! Continue avec la version complète'); };
-    if (window.WGSerie) WGSerie.fin($('#wg-serie'));
+    if (album) WGA.brancherFin(f, majEtoiles); else if (window.WGSerie) WGSerie.fin($('#wg-serie'));
     var vc = $('#vers-ctrl'); if (vc) vc.onclick = function () { choisirMode('controle'); };
     var ve = $('#vers-err'); if (ve) ve.onclick = function () { choisirMode('erreurs'); };
     majEtoiles();
   }
   function noterErreur(k) { var d = WG.data(JEU); d.erreurs[k] = Math.min(3, (d.erreurs[k] || 0) + 1); WG.save(JEU, d); }
   function oublierErreur(k) { var d = WG.data(JEU); if (d.erreurs[k]) { d.erreurs[k]--; if (d.erreurs[k] <= 0) delete d.erreurs[k]; WG.save(JEU, d); } }
-  function majEtoiles() { var b = WG.data(JEU).best || {}, n = 0; for (var k in b) n += b[k]; $('#etoiles').textContent = n; $('#profil').textContent = '👤 ' + WG.profil().nom; }
+  function majEtoiles() {
+    var b = WG.data(JEU).best || {}, n = 0; for (var k in b) n += b[k];
+    $('#etoiles').textContent = window.WGA ? WGA.total() : n; $('#profil').textContent = '👤 ' + WG.nomProfil();
+    if (window.WGA) WGA.ligne($('.top'), lancerAlbum); /* 📒 Mon album · 🐾 · ⚡ · 🔥 (js/album.js) */
+  }
+  function lancerAlbum(id) { if (!THEMES[id]) return false; WG.store.set('region-themes', [id]); document.querySelectorAll('#themes .chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === id); }); choisirMode('quiz'); return true; }
 
   /* ---------- choix ---------- */
   function choisirMode(m) {
@@ -226,6 +233,7 @@
     $('#profil').onclick = function () { WG.profilsUI('geo', function () { majEtoiles(); }); };
     document.querySelectorAll('[data-offre]').forEach(function (b) { b.onclick = function () { WG.offre('geo'); }; });
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
+    if (window.WGA) { var db = WG.data(JEU).best || {}; NOMS_T.forEach(function (t) { if (db[t]) WGA.reprendre(t, db[t], Math.min(20, THEMES[t].items.length) * 3); }); }
     majEtoiles();
     var h = location.hash.slice(1);
     if (h === 'quiz' || THEMES[h]) { if (THEMES[h]) WG.store.set('region-themes', [h]); choisirMode('quiz'); } else lecon();
