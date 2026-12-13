@@ -183,6 +183,7 @@
     $('#couches').classList.toggle('multi', multi); $('#couches-aide').hidden = !multi;
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === S.mode); });
     $('#noms').hidden = S.mode !== 'decouvrir';
+    if (window.WGA) WGA.depart();
     S.controle = S.mode === 'controle'; S.essais = {}; S.etoiles = 0; S.points = 0; S.fautes = []; S.i = -1;
     if (S.mode === 'decouvrir') { afficherCouche(c); tousLesNoms(); compteur(''); say('Touche la carte pour découvrir les noms. Le bouton <b>Noms</b> les montre tous.'); return; }
     if (S.mode === 'quiz') S.q = l.length === 1 ? WG.shuffle(COUCHES[l[0]].items).slice(0, COUCHES[l[0]].tour).map(function (it) { return { c: l[0], k: it.k }; }) : repartir(l, 20, {});
@@ -209,11 +210,11 @@
   }
   function marquerFaits() { for (var j = 0; j < S.i; j++) marquer(S.q[j].c, S.q[j].k, 'done'); }
   function fin() {
-    var d = WG.data('france'), h, corps, f = $('#fin');
+    var d = WG.data('france'), h, corps, f = $('#fin'), album = '';
     if (S.controle) {
       var note = Math.round(S.points * 20 / S.q.length); d.notes = (d.notes || []).concat([{ n: note, t: Date.now() }]).slice(-10); WG.save('france', d);
       WG.track('controle-fin');
-      h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.profil().nom) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
+      h = WG.mention(note); corps = '<div class="note">' + note + ' / 20</div><p>' + WG.esc(WG.nomProfil()) + ', voici ta note du contrôle.</p>' + (S.fautes.length ? '<p><b>À revoir :</b></p><ul class="fautes">' + S.fautes.map(function (x) { return '<li>' + WG.esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Aucune faute !</p>');
       if (note >= 15) WG.confettis();
     } else if (S.mode === 'erreurs') {
       h = 'Révision finie !'; corps = '<p>Il reste ' + Object.keys(WG.data('france').erreurs).length + ' erreur(s) à revoir. Une erreur disparaît quand tu la trouves du premier coup.</p>';
@@ -222,22 +223,33 @@
       WG.track('quiz-fin-' + cle);
       h = S.etoiles === max ? 'Parfait !' : S.etoiles >= max * .7 ? 'Superbe !' : 'Bravo !';
       corps = '<div class="note">★ ' + S.etoiles + ' / ' + max + '</div><p>' + lc.map(function (x) { return COUCHES[x].nom; }).join(' + ') + (nouveau ? ' · nouveau record !' : ' · record : ' + d.best[cle]) + '</p>';
+      if (window.WGA && lc.length === 1) album = WGA.fin(lc[0], S.etoiles, max, S.q.length); /* autocollant et badge éclair : une seule carte à la fois */
       if (S.etoiles >= max * .7) WG.confettis();
     }
     WG.gagne();
-    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + '<div id="wg-serie"></div><div class="go"><button class="btn main" type="button" id="encore">Rejouer</button>' + (S.mode !== 'controle' ? '<button class="btn" type="button" id="vers-ctrl">Contrôle noté</button>' : '<button class="btn" type="button" id="vers-err">Mes erreurs</button>') + '</div><div class="go" style="margin-top:10px">' + (premium ? '' : '<button class="btn gold" type="button" id="fin-offre">🔓 Toute la carte</button>') + '<button class="btn" type="button" id="defi">📲 Défier un copain</button></div>' + (premium ? '' : '<p class="petit" style="margin:8px 0 0">Régions, 101 départements, préfectures, contrôle noté.</p>') + '</div>';
+    f.innerHTML = '<div class="card"><h2>' + h + '</h2>' + corps + album + '<div id="wg-serie"></div><div class="go"><button class="btn main" type="button" id="encore">Rejouer</button>' + (S.mode !== 'controle' ? '<button class="btn" type="button" id="vers-ctrl">Contrôle noté</button>' : '<button class="btn" type="button" id="vers-err">Mes erreurs</button>') + '</div><div class="go" style="margin-top:10px">' + (premium ? '' : '<button class="btn gold" type="button" id="fin-offre">🔓 Toute la carte</button>') + '<button class="btn" type="button" id="defi">📲 Défier un copain</button></div>' + (premium ? '' : '<p class="petit" style="margin:8px 0 0">Régions, 101 départements, préfectures, contrôle noté.</p>') + '</div>';
     f.hidden = false;
     $('#encore').onclick = partie;
     $('#defi').onclick = function () { var u = 'https://geographie.wagramconseil.fr/france.html?utm_source=partage&utm_medium=defi&utm_campaign=carte', t = 'Je m\'entraîne sur la carte de France : fleuves, montagnes, régions. Tu me bats ?'; if (window.track) track('defi-carte'); if (navigator.share) navigator.share({ title: 'La carte de France', text: t, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); };
     var fo = $('#fin-offre'); if (fo) fo.onclick = function () { WG.track('fin-vers-offre'); WG.offre('geo', 'Bravo ! Passe à la carte de France complète'); };
-    if (window.WGSerie) WGSerie.fin($('#wg-serie')); /* série de jours 🔥 (js/serie.js) */
+    if (album) WGA.brancherFin(f, majEtoiles); else if (window.WGSerie) WGSerie.fin($('#wg-serie')); /* série de jours 🔥 : dans l'album (js/fidelite.js) ou js/serie.js */
     var vc = $('#vers-ctrl'); if (vc) vc.onclick = function () { choisirMode('controle'); };
     var ve = $('#vers-err'); if (ve) ve.onclick = function () { choisirMode('erreurs'); };
     majEtoiles();
   }
   function noterErreur(c, k) { var d = WG.data('france'); var x = c + '|' + k; d.erreurs[x] = Math.min(3, (d.erreurs[x] || 0) + 1); WG.save('france', d); }
   function oublierErreur(c, k) { var d = WG.data('france'); var x = c + '|' + k; if (d.erreurs[x]) { d.erreurs[x]--; if (d.erreurs[x] <= 0) delete d.erreurs[x]; WG.save('france', d); } }
-  function majEtoiles() { var b = WG.data('france').best || {}, n = 0; for (var k in b) n += b[k]; $('#etoiles').textContent = n; $('#profil').textContent = '👤 ' + WG.profil().nom; }
+  function majEtoiles() {
+    var b = WG.data('france').best || {}, n = 0; for (var k in b) n += b[k];
+    $('#etoiles').textContent = window.WGA ? WGA.total() : n; $('#profil').textContent = '👤 ' + WG.nomProfil();
+    if (window.WGA) WGA.ligne($('header .top'), lancerAlbum); /* 📒 Mon album · 🐾 · ⚡ · 🔥 (js/album.js), comme les jeux de matières */
+  }
+  /* un jeu choisi dans l'album : le quiz de cette carte */
+  function lancerAlbum(id) {
+    if (!COUCHES[id]) return false;
+    if (!libre(id, 'quiz')) { WG.offre('geo', 'Le quiz « ' + COUCHES[id].nom + ' » fait partie de la version complète'); return true; }
+    WG.store.set('france-couches', [id]); S.couche = id; S.mode = 'quiz'; partie(); return true;
+  }
 
   /* ---------- choix ---------- */
   function choisirCouche(c) {
@@ -269,6 +281,7 @@
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
     if (premium) { S.couche = 'regions'; }
     var h = location.hash.slice(1); if (COUCHES[h]) { S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; else WG.store.set('france-couches', [h]); }
+    if (window.WGA) { var db = WG.data('france').best || {}; Object.keys(COUCHES).forEach(function (c) { if (db[c]) WGA.reprendre(c, db[c], COUCHES[c].tour * 3); }); }
     majEtoiles(); partie(); WG.initAchat('geo');
   }
   window.__carte = { etat: function () { return S; }, couches: COUCHES, elements: elements }; // pour les tests automatiques

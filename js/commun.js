@@ -118,21 +118,89 @@
     });
   }
 
-  /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ---------- */
-  function profils() { return store.get('profils', [{ id: 'p1', nom: 'Moi' }]); }
+  /* ---------- profils (jusqu'à 4 enfants, progrès séparés) ----------
+     12/12/2026 (Matthieu : « je veux qu'il y ait une harmonie dans les jeux ») : mêmes enfants que les jeux de maths, français, anglais,
+     sciences et Tables Express (cookie de domaine wg_enfants = id~prénom~niveaux|…, wg_enfant = l'enfant qui joue, wg_enfants_x = profils supprimés).
+     Les anciens profils propres à ce site sont repris une fois par prénom (accents et majuscules ignorés) : leurs étoiles passent au même enfant. */
+  function lireCookie(n) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
+  function poserCookie(n, v) {
+    try { var dom = /(^|\.)wagramconseil\.fr$/.test(location.hostname) ? '; domain=.wagramconseil.fr' : '';
+      document.cookie = n + '=' + encodeURIComponent(v) + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+    store.set('c-' + n, v);
+  }
+  function reglage(n) { return lireCookie(n) || store.get('c-' + n, ''); }
+  function maitre() { var v = reglage('wg_maitre'); return v === 'maitre' || v === 'maitresse' ? v : ''; }
+  function supprimes() { return String(reglage('wg_enfants_x') || '').split('.').filter(function (x) { return /^p[a-z0-9]{1,15}$/.test(x) && x !== 'p1'; }); }
+  function profils() { var x = supprimes(), l = store.get('profils', [{ id: 'p1', nom: 'Moi' }]).filter(function (p) { return x.indexOf(p.id) < 0; }); return l.length ? l : [{ id: 'p1', nom: 'Moi' }]; }
   function profil() { var l = profils(), a = store.get('profil', 'p1'); return l.filter(function (p) { return p.id === a; })[0] || l[0]; }
   function data(jeu) { return store.get(jeu + '-' + profil().id, { erreurs: {}, best: {}, notes: [] }); }
   function save(jeu, d) { store.set(jeu + '-' + profil().id, d); }
+  function nomPropre(n) { return String(n || '').replace(/[~|]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 20); }
+  function sansNom(n) { return !n || n === 'Moi'; }
+  function cleNom(n) { return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+  function lireEnfants() {
+    var x = supprimes();
+    return (reglage('wg_enfants') || '').split('|').map(function (e) { var p = e.split('~'); return /^p[a-z0-9]{0,15}$/.test(p[0]) ? { id: p[0], nom: nomPropre(p[1]), h: (p[2] || '').replace(/[^0-5]/g, '').slice(-12) } : null; }).filter(function (e) { return e && x.indexOf(e.id) < 0; });
+  }
+  function ecrireEnfants(l) { poserCookie('wg_enfants', l.slice(0, 4).map(function (e) { return e.id + '~' + nomPropre(e.nom) + '~' + (e.h || ''); }).join('|')); }
+  function publierEnfants() {
+    var c = lireEnfants();
+    profils().forEach(function (p) {
+      var e = c.filter(function (x) { return x.id === p.id; })[0];
+      if (e) { if (!sansNom(p.nom)) e.nom = p.nom; } else c.push({ id: p.id, nom: sansNom(p.nom) ? '' : p.nom, h: '' });
+    });
+    ecrireEnfants(c); poserCookie('wg_enfant', profil().id);
+  }
+  /* un ancien profil de ce site devient l'enfant partagé du même prénom : ses données (wg-<jeu>-<id>) sont fusionnées dans celles de l'enfant */
+  function fusionner(a, b) {
+    var o = Object.assign({}, a || {}, b || {});
+    ['erreurs', 'ecl'].forEach(function (k) { o[k] = Object.assign({}, (a || {})[k] || {}, (b || {})[k] || {}); });
+    o.best = Object.assign({}, (a || {}).best || {}); Object.keys((b || {}).best || {}).forEach(function (k) { o.best[k] = Math.max(+o.best[k] || 0, +b.best[k] || 0); });
+    o.notes = ((a || {}).notes || []).concat((b || {}).notes || []);
+    return o;
+  }
+  function reprendre(ancien, nouveau) {
+    try {
+      var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.slice(-ancien.length - 1) === '-' + ancien && k.indexOf('wg-') === 0) ks.push(k); }
+      ks.forEach(function (k) { var kn = k.slice(0, -ancien.length) + nouveau, va = JSON.parse(localStorage.getItem(k)), vn = JSON.parse(localStorage.getItem(kn) || 'null');
+        localStorage.setItem(kn, JSON.stringify(va && typeof va === 'object' && !Array.isArray(va) ? fusionner(vn, va) : (vn == null ? va : vn))); localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  (function () { /* à l'ouverture : les prénoms et l'enfant choisis dans un autre jeu s'appliquent ici */
+    var c = lireEnfants(), l = profils(), modif = false;
+    l = l.filter(function (p) {
+      if (p.id === 'p1' || c.some(function (e) { return e.id === p.id; })) return true;
+      var e = c.filter(function (x) { return x.nom && cleNom(x.nom) === cleNom(p.nom) && !l.some(function (y) { return y.id === x.id; }); })[0];
+      if (!e) return true;
+      reprendre(p.id, e.id); if (store.get('profil', '') === p.id) store.set('profil', e.id); modif = true; return false;
+    });
+    c.forEach(function (e) {
+      var p = l.filter(function (x) { return x.id === e.id; })[0];
+      if (!p && l.length < 4) { l.push({ id: e.id, nom: e.nom || 'Enfant ' + (l.length + 1) }); modif = true; }
+      else if (p && e.nom && e.nom !== p.nom) { p.nom = e.nom; modif = true; }
+    });
+    if (modif) store.set('profils', l);
+    var a = reglage('wg_enfant');
+    if (a && l.some(function (p) { return p.id === a; })) store.set('profil', a);
+    publierEnfants();
+  })();
+  function poserPrenom(v) {
+    v = nomPropre(v); if (!v) return;
+    var l = profils(), id = profil().id;
+    l.forEach(function (p) { if (p.id === id) p.nom = v; }); store.set('profils', l); publierEnfants();
+  }
+  /* « Qui joue ? » : on choisit parmi les enfants déjà connus sans code ; en ajouter un demande la version complète (comme les autres jeux) */
   function profilsUI(prod, onChange) {
-    if (!droit(prod)) return offre(prod, 'Un profil par enfant, avec la version complète');
-    var l = profils();
-    var m = modal('<h2>Qui joue ?</h2><div class="profils">' + l.map(function (p) { return '<button class="btn' + (p.id === profil().id ? ' main' : '') + '" type="button" data-id="' + p.id + '">' + esc(p.nom) + '</button>'; }).join('') + '</div>' +
-      (l.length < 4 ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
-      '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser, sur cet appareil.</p>');
-    m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); m.close(); onChange(); }); });
+    var l = profils(), plein = droit(prod);
+    if (!plein && l.length < 2) return offre(prod, 'Un profil par enfant, avec la version complète');
+    var m = modal('<h2>Qui joue ?</h2><div class="profils">' + l.map(function (p) { return '<button class="btn' + (p.id === profil().id ? ' main' : '') + '" type="button" data-id="' + p.id + '">' + esc(sansNom(p.nom) ? 'Moi' : p.nom) + '</button>'; }).join('') + '</div>' +
+      (l.length < 4 && plein ? '<form id="np"><input class="field" name="n" maxlength="20" placeholder="Prénom d\'un autre enfant"><button class="btn" type="submit">Ajouter</button></form>' : '') +
+      '<p class="petit">Chaque enfant garde ses étoiles, ses notes et ses erreurs à réviser.' + (window.WGSauve ? ' <button class="lien petit" type="button" id="wgs-ouvrir">👤 Mon compte (code)</button>' : '') + '</p>');
+    var bs = $('#wgs-ouvrir', m); if (bs) bs.addEventListener('click', function () { m.close(); window.WGSauve.ouvrir(); });
+    m.querySelectorAll('[data-id]').forEach(function (b) { b.addEventListener('click', function () { store.set('profil', b.getAttribute('data-id')); publierEnfants(); m.close(); onChange(); }); });
     var f = $('#np', m); if (f) f.addEventListener('submit', function (e) {
-      e.preventDefault(); var n = f.n.value.trim(); if (!n) return;
-      var id = 'p' + Date.now().toString(36); l.push({ id: id, nom: n }); store.set('profils', l); store.set('profil', id); m.close(); onChange();
+      e.preventDefault(); var n = nomPropre(f.n.value); if (!n) return;
+      var id = 'p' + Date.now().toString(36); l.push({ id: id, nom: n }); store.set('profils', l); store.set('profil', id); publierEnfants(); m.close(); onChange();
     });
   }
 
@@ -174,7 +242,7 @@ function wgVoixScore(v) {
 
   window.WG = {
     store: store, droit: droit, offre: offre, modal: modal, esc: esc, track: track,
-    profil: profil, profilsUI: profilsUI, data: data, save: save,
+    profil: profil, profilsUI: profilsUI, data: data, save: save, poserPrenom: poserPrenom, reglage: reglage, poserCookie: poserCookie, maitre: maitre, nomProfil: function () { var n = profil().nom; return sansNom(n) ? 'Moi' : n; },
     dire: dire, son: function () { return son; }, setSon: setSon,
     ok: function () { ton([[660, .18, 0], [880, .28, .12]]); }, non: function () { ton([[220, .25, 0, 'triangle']]); }, gagne: function () { ton([[523, .2, 0], [659, .2, .15], [784, .2, .3], [1047, .5, .45]]); },
     confettis: confettis, shuffle: shuffle, mention: mention,
