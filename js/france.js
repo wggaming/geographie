@@ -181,6 +181,9 @@
     var c = S.couche, C = COUCHES[c], multi = S.mode !== 'decouvrir', l = coches();
     document.querySelectorAll('#couches .chip').forEach(function (b) { b.setAttribute('aria-pressed', multi ? l.indexOf(b.dataset.c) >= 0 : b.dataset.c === c); });
     $('#couches').classList.toggle('multi', multi); $('#couches-aide').hidden = !multi;
+    /* sur téléphone, les puces tiennent sur une rangée : la puce choisie reste visible (22/12) */
+    var rg = $('#couches'), pr = rg.querySelector('[aria-pressed=true]');
+    if (pr && (pr.offsetLeft - rg.offsetLeft < rg.scrollLeft || pr.offsetLeft - rg.offsetLeft + pr.offsetWidth > rg.scrollLeft + rg.clientWidth)) rg.scrollLeft = pr.offsetLeft - rg.offsetLeft - (rg.clientWidth - pr.offsetWidth) / 2;
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === S.mode); });
     $('#noms').hidden = S.mode !== 'decouvrir';
     if (window.WGA) WGA.depart();
