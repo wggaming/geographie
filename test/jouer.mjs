@@ -52,6 +52,7 @@ await Promise.all([
     const p = await page(F + '#montagnes'); assert.deepStrictEqual((await etat(p)).c, ['montagnes']); assert.ok(await p.isHidden('#vite'));
     const q = await page(F, null, 320); assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '320 px');
     const v = await (await q.$('#vite')).boundingBox(), c = await (await q.$('.board')).boundingBox(); assert.ok(v.y >= c.y && v.y + v.height <= c.y + c.height, 'bouton entier dans la carte'); await shot(q, 'carte-320');
+    const o = await page(F, null, 1250); await o.setViewportSize({ width: 1250, height: 740 }); const w = await (await o.$('#vite')).boundingBox(); assert.ok(w.y + w.height <= 740, 'ordinateur : bouton visible sans défiler'); await shot(o, 'carte-pc');
   })()
 ]);
 await b.close(); srv.close();
