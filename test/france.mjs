@@ -21,6 +21,7 @@ async function page(code) {
 // --- gratuit : quiz des fleuves jouable jusqu'au bout
 let p = await page();
 await p.screenshot({ path: '/tmp/claude-0/build/fr-gratuit.png' });
+await p.click('#vite');
 for (let i = 0; i < 5; i++) {
   const q = await p.textContent('#q');
   const nom = ['Seine', 'Loire', 'Garonne', 'Rhône', 'Rhin'].find(n => q.includes(n));

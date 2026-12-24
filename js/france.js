@@ -152,6 +152,27 @@
     else say(vu + 'Essaie encore !');
   }
 
+  /* ---------- départ ---------- */
+  /* Le gros bouton « Jouer » (24/12, accord de Matthieu) : d'abord la première carte jamais jouée, puis celles qui n'ont pas toutes
+     leurs étoiles, puis une au hasard ; jamais une carte verrouillée. Si plusieurs cartes sont cochées, il joue ces cartes-là. */
+  var ORDRE = ['fleuves', 'montagnes', 'regions', 'capitales', 'voisins', 'departements', 'numeros', 'prefectures'];
+  function prochaine() {
+    var c = (WG.store.get('france-couches', null) || []).filter(function (x) { return COUCHES[x] && libre(x, 'quiz'); });
+    if (c.length > 1) return { l: c, nom: 'Mes ' + c.length + ' cartes cochées' };
+    var b = WG.data('france').best || {}, dispo = ORDRE.filter(function (x) { return libre(x, 'quiz'); });
+    var x = dispo.filter(function (k) { return b[k] == null; })[0] || dispo.filter(function (k) { return b[k] < COUCHES[k].tour * 3; })[0] || WG.shuffle(dispo)[0];
+    return { l: [x], nom: COUCHES[x].nom };
+  }
+  function accueil() {
+    var n = prochaine();
+    nettoyer(); S.q = null; S.bloque = true; S.mode = 'quiz'; S.couche = n.l[0]; afficherCouche(S.couche);
+    document.querySelectorAll('#couches .chip, #modes button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    $('#couches').classList.remove('multi'); var r = $('#couches'), pu = r.querySelector('[data-c="' + S.couche + '"]'); r.scrollLeft = pu.offsetLeft - r.offsetLeft - (r.clientWidth - pu.offsetWidth) / 2; $('#couches-aide').hidden = true; $('#noms').hidden = true; $('#fin').hidden = true;
+    $('.game').classList.add('accueil'); $('#depart').hidden = false; $('#vite small').textContent = n.nom;
+    compteur(''); say('Touche <b>Jouer</b>, ou choisis une carte.');
+    $('#vite').onclick = function () { WG.track('jouer-vite'); WG.store.set('france-couches', n.l); S.mode = 'quiz'; partie(); };
+  }
+
   /* ---------- parties ---------- */
   function say(h) { $('#q').innerHTML = h; }
   function libre(couche, mode) { return premium || (mode === 'decouvrir') || (mode === 'quiz' && COUCHES[couche].libre); }
@@ -177,6 +198,7 @@
     return WG.shuffle([].concat.apply([], t.map(function (x) { return WG.shuffle(COUCHES[x[0]].items).slice(0, x[1]).map(function (it) { return { c: x[0], k: it.k }; }); })));
   }
   function partie() {
+    $('.game').classList.remove('accueil'); $('#depart').hidden = true;
     nettoyer(); $('#fin').hidden = true; S.bloque = false;
     var c = S.couche, C = COUCHES[c], multi = S.mode !== 'decouvrir', l = coches();
     document.querySelectorAll('#couches .chip').forEach(function (b) { b.setAttribute('aria-pressed', multi ? l.indexOf(b.dataset.c) >= 0 : b.dataset.c === c); });
@@ -258,6 +280,7 @@
   function choisirCouche(c) {
     if (S.mode !== 'decouvrir') {
       if (!premium && !COUCHES[c].libre) return WG.offre('geo', 'Le quiz « ' + COUCHES[c].nom + ' » fait partie de la version complète');
+      if (!S.q) { WG.store.set('france-couches', [c]); S.couche = c; return partie(); } // écran de départ : on joue cette carte seule
       return basculer(c);
     }
     S.couche = c;
@@ -279,13 +302,13 @@
     $('#redire').onclick = function () { var q = S.q && S.q[S.i]; if (q && S.mode !== 'decouvrir') WG.dire(COUCHES[q.c].by[q.k].v); };
     $('#noms').onclick = function () { noms = !noms; this.setAttribute('aria-pressed', noms); tousLesNoms(); };
     var son = $('#son'); son.setAttribute('aria-pressed', WG.son()); son.onclick = function () { WG.setSon(!WG.son()); son.setAttribute('aria-pressed', WG.son()); };
-    $('#profil').onclick = function () { WG.profilsUI('geo', function () { majEtoiles(); partie(); }); };
+    $('#profil').onclick = function () { WG.profilsUI('geo', function () { majEtoiles(); accueil(); }); };
     document.querySelectorAll('[data-offre]').forEach(function (b) { b.onclick = function () { WG.offre('geo'); }; });
     document.querySelectorAll('.si-gratuit').forEach(function (e) { e.hidden = premium; });
     if (premium) { S.couche = 'regions'; }
-    var h = location.hash.slice(1); if (COUCHES[h]) { S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; else WG.store.set('france-couches', [h]); }
+    var direct = false, h = location.hash.slice(1); if (COUCHES[h]) { direct = true; S.couche = h; if (!libre(h, 'quiz')) S.mode = 'decouvrir'; else WG.store.set('france-couches', [h]); }
     if (window.WGA) { var db = WG.data('france').best || {}; Object.keys(COUCHES).forEach(function (c) { if (db[c]) WGA.reprendre(c, db[c], COUCHES[c].tour * 3); }); }
-    majEtoiles(); partie(); WG.initAchat('geo');
+    majEtoiles(); if (direct) partie(); else accueil(); WG.initAchat('geo');
   }
   window.__carte = { etat: function () { return S; }, couches: COUCHES, elements: elements }; // pour les tests automatiques
   init();
