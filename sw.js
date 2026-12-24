@@ -1,7 +1,7 @@
 /* Hors connexion : garde les jeux en cache pour jouer sans réseau (train, voiture, appli sur l'écran d'accueil).
    Pages et scripts : réseau d'abord (toujours la dernière version), cache si pas de réseau. Polices : cache d'abord.
    Ne touche ni aux statistiques (stats.js, GoatCounter), ni au paiement ni aux codes (autres domaines, requêtes POST). */
-var CACHE = 'geographie-v12';
+var CACHE = 'geographie-v13';
 var BASE = ["/", "/sauvegarde.js", "/bilan.html", "/js/bilan.js", "/france.html", "/frise.html", "/index.html", "/legal.html", "/ecran-accueil.js", "/veille.js", "/jeux.css", "/js/commun.js", "/js/fidelite.js", "/js/album.js", "/album.css", "/region.html", "/js/region.js", "/js/serie.js", "/js/france-data.js", "/js/france.js", "/favicon.svg", "/apple-touch-icon.png", "/icon-192.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
