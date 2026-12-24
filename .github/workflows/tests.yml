@@ -27,7 +27,7 @@ jobs:
           python3 -m http.server 8080 >/dev/null 2>&1 &
           sleep 2
           ko=0
-          for t in textes.test.js jouer.mjs region.mjs ipad-ancien.mjs; do
+          for t in textes.test.js jouer.mjs region.mjs ipad-ancien.mjs ancienne-page.mjs; do
             echo "::group::$t"; node test/$t || { ko=1; echo "::error::test/$t"; }; echo "::endgroup::"
           done
           exit $ko

@@ -10,7 +10,7 @@ const s = http.createServer((q, r) => { if (coupe) return q.socket.destroy(); le
 await new Promise(k => s.listen(0, k)); const U = 'http://localhost:' + s.address().port, b = await chromium.launch(), err = [];
 const c = await b.newContext({ viewport: { width: 390, height: 664 } }), p = await c.newPage(); p.on('pageerror', e => err.push(e.message)); await c.route(u => u.hostname !== 'localhost', x => x.abort());
 await p.goto(U + '/france.html'); await p.click('#vite'); assert.strictEqual(await p.evaluate(() => window.__carte.etat().q.length > 0), true, 'ancienne page : la partie démarre');
-await p.goto(U + '/ecran-accueil.js'); await p.goto(U + '/france.html'); await p.evaluate(() => navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)); await p.waitForFunction(() => navigator.serviceWorker.controller);
+await p.goto(U + '/ecran-accueil.js'); await p.goto(U + '/france.html'); await p.evaluate(() => navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)); for (let i = 0; i < 100 && !(await p.evaluate(() => !!navigator.serviceWorker.controller)); i++) await p.waitForTimeout(100);
 ancienne = false; await p.goto(U + '/region.html'); await p.goto(U + '/france.html');
 assert.ok((await p.evaluate(() => fetch('/france.html').then(r => r.text()))).includes('id="depart"'), 'la nouvelle page remplace l\'ancienne tout de suite');
 assert.ok(await p.isVisible('#vite')); coupe = true; await p.goto(U + '/region.html'); await p.goto(U + '/france.html'); await p.click('#vite'); assert.ok(await p.isVisible('#compte'), 'hors connexion');
