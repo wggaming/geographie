@@ -65,7 +65,7 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
 .ico[aria-pressed=false]{opacity:.45}
 .ico:active,.seg button:active{transform:scale(.95)}
 #msg{min-height:2.7em;margin:8px 0 6px;font-size:clamp(17px,2.4vw,21px);font-weight:500;display:flex;align-items:center}
-#board{flex:1;min-height:0;position:relative}
+#board{flex:1 0 auto;min-height:230px;position:relative}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible}
 .sea{fill:var(--sea)}
 .wv{fill:none;stroke:var(--wave);stroke-width:2.5;stroke-linecap:round}
@@ -99,7 +99,7 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
 .go button{font-weight:600;font-size:18px;line-height:1;font-family:inherit;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
 .go button.main{background:var(--on);color:var(--onink);border-color:var(--on)}
 .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
-.wg-jeux+.game{height:calc(100vh - 48px);height:calc(100svh - 48px);padding-top:4px}
+.wg-jeux~.game{height:calc(100vh - 48px);height:calc(100svh - 48px);padding-top:4px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.slot.hint{animation:none;fill:var(--hint)}.cf{display:none}}
 @media (max-width:520px){.pill{font-size:16px;padding:3px 10px}.seg button{font-size:16px;padding:0 6px}.ico{width:44px;height:44px}#msg{min-height:2.6em}.bar{flex-wrap:nowrap;gap:5px}.bar .seg{flex:1 1 0;min-width:0}.bar .seg button{font-size:14px;padding:0 1px}.bar .ico{flex:none;width:38px;height:38px}.fid-l{display:none}}
