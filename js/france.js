@@ -163,8 +163,15 @@
     var x = dispo.filter(function (k) { return b[k] == null; })[0] || dispo.filter(function (k) { return b[k] < COUCHES[k].tour * 3; })[0] || WG.shuffle(dispo)[0];
     return { l: [x], nom: COUCHES[x].nom };
   }
+  /* page gardée en mémoire par le navigateur, sans le bouton du 24/12 : on l'ajoute, sinon la carte restait vide et sans réponse */
+  function depart() {
+    var d = $('#depart'); if (d) return d;
+    d = document.createElement('div'); d.className = 'depart'; d.id = 'depart'; d.hidden = true;
+    d.innerHTML = '<button class="btn main jouer" type="button" id="vite">▶ Jouer<small></small></button>';
+    $('.board').insertBefore(d, $('#fin')); return d;
+  }
   function accueil() {
-    var n = prochaine();
+    depart(); var n = prochaine();
     nettoyer(); S.q = null; S.bloque = true; S.mode = 'quiz'; S.couche = n.l[0]; afficherCouche(S.couche);
     document.querySelectorAll('#couches .chip, #modes button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     $('#couches').classList.remove('multi'); var r = $('#couches'), pu = r.querySelector('[data-c="' + S.couche + '"]'); r.scrollLeft = pu.offsetLeft - r.offsetLeft - (r.clientWidth - pu.offsetWidth) / 2; $('#couches-aide').hidden = true; $('#noms').hidden = true; $('#fin').hidden = true;
@@ -198,7 +205,7 @@
     return WG.shuffle([].concat.apply([], t.map(function (x) { return WG.shuffle(COUCHES[x[0]].items).slice(0, x[1]).map(function (it) { return { c: x[0], k: it.k }; }); })));
   }
   function partie() {
-    $('.game').classList.remove('accueil'); $('#depart').hidden = true;
+    $('.game').classList.remove('accueil'); depart().hidden = true;
     nettoyer(); $('#fin').hidden = true; S.bloque = false;
     var c = S.couche, C = COUCHES[c], multi = S.mode !== 'decouvrir', l = coches();
     document.querySelectorAll('#couches .chip').forEach(function (b) { b.setAttribute('aria-pressed', multi ? l.indexOf(b.dataset.c) >= 0 : b.dataset.c === c); });

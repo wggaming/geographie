@@ -65,8 +65,8 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
 .ico[aria-pressed=false]{opacity:.45}
 .ico:active,.seg button:active{transform:scale(.95)}
 #msg{min-height:2.7em;margin:8px 0 6px;font-size:clamp(17px,2.4vw,21px);font-weight:500;display:flex;align-items:center}
-#board{flex:1;min-height:0;position:relative}
-#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible}
+#board{flex:1 0 auto;min-height:230px;position:relative}
+#map{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;overflow:visible}
 .sea{fill:var(--sea)}
 .wv{fill:none;stroke:var(--wave);stroke-width:2.5;stroke-linecap:round}
 .ol{fill:none;stroke:var(--coast);stroke-width:5;stroke-linejoin:round}
@@ -90,7 +90,7 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
 .pz{stroke:#fff;stroke-width:2;stroke-linejoin:round}
 .sh{fill:#000;opacity:.18}
 [hidden]{display:none!important}
-#end{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 55%,transparent);overflow:hidden}
+#end{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:rgba(17,26,46,.35);background:color-mix(in srgb,var(--bg) 55%,transparent);overflow:hidden}
 .card{position:relative;z-index:1;background:var(--card);border:3px solid var(--line);border-radius:28px;padding:28px 26px;text-align:center;max-width:380px;width:calc(100% - 24px);box-shadow:0 10px 0 var(--line)}
 .card h2{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em}
 .big{font-size:clamp(46px,10vw,64px);font-weight:700;color:#f5a300;margin:10px 0 2px;line-height:1}
@@ -99,7 +99,7 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
 .go button{font-weight:600;font-size:18px;line-height:1;font-family:inherit;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
 .go button.main{background:var(--on);color:var(--onink);border-color:var(--on)}
 .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
-.wg-jeux+.game{height:calc(100vh - 48px);height:calc(100svh - 48px);padding-top:4px}
+.wg-jeux~.game{height:calc(100vh - 48px);height:calc(100svh - 48px);padding-top:4px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.slot.hint{animation:none;fill:var(--hint)}.cf{display:none}}
 @media (max-width:520px){.pill{font-size:16px;padding:3px 10px}.seg button{font-size:16px;padding:0 6px}.ico{width:44px;height:44px}#msg{min-height:2.6em}.bar{flex-wrap:nowrap;gap:5px}.bar .seg{flex:1 1 0;min-width:0}.bar .seg button{font-size:14px;padding:0 1px}.bar .ico{flex:none;width:38px;height:38px}.fid-l{display:none}}
@@ -397,22 +397,24 @@ function tapRegion(r){
   r.slot.classList.add('bad');setTimeout(()=>r.slot.classList.remove('bad'),650);
   miss(t,0,0,r);
 }
-function pt(e){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
+function pt(e){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const p=q.matrixTransform(m.inverse());return{x:p.x,y:p.y}}
 gPieceInit();
+/* 24/12 (Matthieu : « sur iPad il ne se passe rien, l'écran est noir ») : pas de syntaxe récente (?. et ??) dans cette page, un iPad ancien
+   refuse alors tout le script. Avant iPadOS 13, pas d'événements « pointer » : on suit le doigt avec les événements « touch ». */
 function gPieceInit(){
-  svg.addEventListener('pointerdown',e=>{
+  const surDown=e=>{
     if(!cur||busy||S.mode!=='puzzle'||!e.target.closest||!e.target.closest('#piece'))return;
     e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}
     tone([[1,.01,0]]);
     const p=pt(e);drag={id:e.pointerId,gx:(p.x-cur.px)/cur.sc,gy:(p.y-cur.py)/cur.sc};
     cur.sc=1;cur.px=p.x-drag.gx;cur.py=p.y-drag.gy;gPiece.classList.add('drag');svg.appendChild(gPiece);setT(true);
     setTimeout(()=>{if(drag)gPiece.style.transition='none'},160);
-  });
-  svg.addEventListener('pointermove',e=>{
+  };
+  const surMove=e=>{
     if(!drag||e.pointerId!==drag.id)return;
     const p=pt(e);cur.px=p.x-drag.gx;cur.py=p.y-drag.gy;
     if(gPiece.style.transition==='none')setT(false);else gPiece.style.transform=`translate(${cur.px}px,${cur.py}px) scale(1) translate(${-cur.r.cx}px,${-cur.r.cy}px)`;
-  });
+  };
   const up=e=>{
     if(!drag||e.pointerId!==drag.id)return;
     drag=null;gPiece.classList.remove('drag');
@@ -422,7 +424,11 @@ function gPieceInit(){
     if(!inTray&&cur.px<=604&&cur.py<=596&&cur.px>=0&&cur.py>=0)miss(r,cur.px,cur.py);
     Object.assign(cur,cur.rest);setT(true);
   };
-  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  if(window.PointerEvent){svg.addEventListener('pointerdown',surDown);svg.addEventListener('pointermove',surMove);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+  else{
+    const t=f=>e=>{const c=e.changedTouches[0];f({pointerId:c.identifier,clientX:c.clientX,clientY:c.clientY,target:e.target,preventDefault(){e.preventDefault()}});if(drag&&e.cancelable)e.preventDefault()};
+    svg.addEventListener('touchstart',t(surDown),{passive:false});svg.addEventListener('touchmove',t(surMove),{passive:false});svg.addEventListener('touchend',t(up));svg.addEventListener('touchcancel',t(up));
+  }
 }
 function best(mode,val){
   try{const k='regions13-best-'+mode,b=+localStorage.getItem(k)||0;if(val>b){localStorage.setItem(k,val);return{b:val,isNew:b>0}}return{b,isNew:false}}catch(e){return{b:val,isNew:false}}
@@ -471,10 +477,10 @@ function start(data){
     $('#b-sound').setAttribute('aria-pressed',S.sound);$('#b-borders').setAttribute('aria-pressed',S.borders);render();
     if(S.mode==='discover')say('Touche une région pour entendre son nom.');else ask();}
   else setMode(location.hash==='#quiz'?'quiz':'puzzle');
-  const ro=new ResizeObserver(()=>{if(!drag&&!busy)render()});ro.observe(board);
-  try{window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)))}catch(_){}
+  const maj=()=>{if(!drag&&!busy)render()};
+  if(window.ResizeObserver)new ResizeObserver(maj).observe(board);else window.addEventListener('resize',maj);
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start({});
 }
 </script>
 <script src="stats.js"></script>

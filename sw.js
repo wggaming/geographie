@@ -1,11 +1,11 @@
 /* Hors connexion : garde les jeux en cache pour jouer sans réseau (train, voiture, appli sur l'écran d'accueil).
    Pages et scripts : réseau d'abord (toujours la dernière version), cache si pas de réseau. Polices : cache d'abord.
    Ne touche ni aux statistiques (stats.js, GoatCounter), ni au paiement ni aux codes (autres domaines, requêtes POST). */
-var CACHE = 'geographie-v11';
+var CACHE = 'geographie-v12';
 var BASE = ["/", "/sauvegarde.js", "/bilan.html", "/js/bilan.js", "/france.html", "/frise.html", "/index.html", "/legal.html", "/ecran-accueil.js", "/veille.js", "/jeux.css", "/js/commun.js", "/js/fidelite.js", "/js/album.js", "/album.css", "/region.html", "/js/region.js", "/js/serie.js", "/js/france-data.js", "/js/france.js", "/favicon.svg", "/apple-touch-icon.png", "/icon-192.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(BASE.map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(BASE.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); }));
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
@@ -18,7 +18,9 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET') return;
   if (u.origin === location.origin) {
     if (u.pathname.endsWith('stats.js')) return;
-    e.respondWith(fetch(r).then(function (res) {
+    /* 24/12 : toujours redemander au serveur si le fichier a changé. Sinon le navigateur pouvait mélanger une ancienne page et un nouveau script. */
+    var net = r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', redirect: 'manual', credentials: 'same-origin' }) : new Request(r, { cache: 'no-cache' });
+    e.respondWith(fetch(net).then(function (res) {
       if (res.ok && res.type === 'basic') { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, copy); }); }
       return res;
     }).catch(function () {
