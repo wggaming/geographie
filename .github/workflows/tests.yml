@@ -16,7 +16,7 @@ jobs:
       - name: Outils communs
         run: |
           mkdir -p .outils
-          for f in communs vieux-safari; do curl -fsSL "https://raw.githubusercontent.com/wggaming/tables-express/main/outils/$f.mjs" -o ".outils/$f.mjs"; done
+          for f in communs vieux-safari; do curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "https://raw.githubusercontent.com/wggaming/tables-express/main/outils/$f.mjs" -o ".outils/$f.mjs"; done
       - name: Fichiers communs identiques à leur source
         run: node .outils/communs.mjs verifier geographie
       - run: npm install -g playwright@1 acorn@8 && playwright install --with-deps chromium && echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
