@@ -52,9 +52,21 @@
   function modal(html, onClose) {
     var m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="card"><button class="x" type="button" aria-label="Fermer">×</button>' + html + '</div>';
-    var close = function () { m.remove(); if (onClose) onClose(); };
+    var avant = document.activeElement, carte = m.firstChild, titre = m.querySelector('h2');
+    var close = function () { m.remove(); if (avant && avant !== document.body && document.contains(avant)) avant.focus({ preventScroll: true }); if (onClose) onClose(); };
     m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('x')) close(); });
-    document.body.appendChild(m); m.close = close; return m;
+    /* clavier et lecteurs d'écran : Échap ferme, Tab reste dans la fenêtre, le titre est annoncé */
+    if (titre) m.setAttribute('aria-label', titre.textContent);
+    m.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); return close(); }
+      if (e.key !== 'Tab') return;
+      var l = [].filter.call(m.querySelectorAll('a[href],button,input,select,summary'), function (x) { return !x.disabled && x.getClientRects().length && (x.tagName === 'SUMMARY' || !x.closest('details:not([open])')); });
+      if (!l.length) return;
+      var i = l.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : i === l.length - 1) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); }
+    });
+    carte.tabIndex = -1; carte.style.outline = 'none';
+    document.body.appendChild(m); m.close = close; carte.focus({ preventScroll: true }); return m;
   }
 
   /* ---------- offre et achat ---------- */

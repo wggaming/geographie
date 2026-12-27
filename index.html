@@ -21,6 +21,7 @@
 {"@type":"Question","name":"Le jeu est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Le jeu est gratuit, sans inscription ni publicité, et fonctionne dans le navigateur du téléphone, de la tablette ou de l'ordinateur."}},
 {"@type":"Question","name":"À partir de quel âge ?","acceptedAnswer":{"@type":"Answer","text":"Dès 6 ou 7 ans avec le puzzle et les frontières visibles, car le nom de chaque région est lu à voix haute. Les régions sont au programme de géographie de l'école élémentaire."}}]}]}
 </script>
+<link rel="preload" href="/polices/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/polices/polices.css">
 <style>
 /* VOICE occasion : un jeu pour enfant, joyeux et clair
@@ -145,6 +146,8 @@ h1{margin:0;font-size:clamp(24px,4.4vw,38px);font-weight:700;line-height:1.05;le
   <div id="end" hidden></div>
 </div>
 </main>
+<!-- place réservée à l'encart du Pass (noel-pass.js) : la page ne saute plus quand il arrive -->
+<div id="np-place"></div><script>if(/wg_codes=[^;]*\b(PA|CP|C1|C2|M1|M2|S6|D[A-L])-/i.test(document.cookie))document.getElementById('np-place').hidden=true</script>
 <section class="info">
 <div class="links" style="margin:0 0 6px">
 <a href="france.html"><b>🗺️ La carte de France complète</b><span>Fleuves, montagnes, 18 régions et capitales, départements et préfectures, contrôle noté sur 20. Fleuves et montagnes gratuits.</span></a>
@@ -498,6 +501,6 @@ start({});
 <script src="stats.js"></script>
 <script src="veille.js?v=20261209"></script>
 <script src="suggestion.js" defer></script>
-<script src="https://jeux.wagramconseil.fr/noel-pass.js" defer></script>
+<script src="https://jeux.wagramconseil.fr/noel-pass.js" defer onerror="document.getElementById('np-place').hidden=true"></script>
 </body>
 </html>
